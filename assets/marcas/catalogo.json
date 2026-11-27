@@ -8,28 +8,128 @@
     "archivo": "amistad.png"
   },
   {
+    "nombre": "Apagon",
+    "archivo": "apagon.png"
+  },
+  {
+    "nombre": "Bb",
+    "archivo": "bb.png"
+  },
+  {
+    "nombre": "Blanqueo Fito",
+    "archivo": "blanqueo-fito.png"
+  },
+  {
     "nombre": "Blanqueo Jr",
     "archivo": "blanqueo-jr.png"
+  },
+  {
+    "nombre": "Blindado",
+    "archivo": "blindado.png"
   },
   {
     "nombre": "Celu",
     "archivo": "celu.png"
   },
   {
+    "nombre": "Comandos",
+    "archivo": "comandos.png"
+  },
+  {
     "nombre": "En Familia",
     "archivo": "en-familia.png"
+  },
+  {
+    "nombre": "Encuentro",
+    "archivo": "encuentro.png"
   },
   {
     "nombre": "Euro2024",
     "archivo": "euro2024.png"
   },
   {
+    "nombre": "Fermando Villavicencio",
+    "archivo": "fermando-villavicencio.png"
+  },
+  {
+    "nombre": "Furukawa",
+    "archivo": "furukawa.png"
+  },
+  {
+    "nombre": "Goleada",
+    "archivo": "goleada.png"
+  },
+  {
+    "nombre": "Independencia",
+    "archivo": "independencia.png"
+  },
+  {
+    "nombre": "Isspol",
+    "archivo": "isspol.png"
+  },
+  {
+    "nombre": "Jaque",
+    "archivo": "jaque.png"
+  },
+  {
+    "nombre": "Jefa",
+    "archivo": "jefa.png"
+  },
+  {
+    "nombre": "Las Torres",
+    "archivo": "las-torres.png"
+  },
+  {
+    "nombre": "Ligados",
+    "archivo": "ligados.png"
+  },
+  {
+    "nombre": "Machalazo",
+    "archivo": "machalazo.png"
+  },
+  {
+    "nombre": "Magnicidio",
+    "archivo": "magnicidio.png"
+  },
+  {
+    "nombre": "Malvinas",
+    "archivo": "malvinas.png"
+  },
+  {
+    "nombre": "Manabi",
+    "archivo": "manabi.png"
+  },
+  {
     "nombre": "Metastasis",
     "archivo": "metastasis.png"
   },
   {
+    "nombre": "Nene",
+    "archivo": "nene.png"
+  },
+  {
+    "nombre": "Odebrecht",
+    "archivo": "odebrecht.png"
+  },
+  {
+    "nombre": "Ornato",
+    "archivo": "ornato.png"
+  },
+  {
     "nombre": "Pampa",
     "archivo": "pampa.png"
+  },
+  {
+    "nombre": "Pantalla",
+    "archivo": "pantalla.png"
+  },
+  {
+    "nombre": "Pcr Quito",
+    "archivo": "pcr-quito.png"
+  },
+  {
+    "nombre": "Peces",
+    "archivo": "peces.png"
   },
   {
     "nombre": "Plaga",
@@ -38,5 +138,17 @@
   {
     "nombre": "Purga",
     "archivo": "purga.png"
+  },
+  {
+    "nombre": "Reina",
+    "archivo": "reina.png"
+  },
+  {
+    "nombre": "Sinohydro",
+    "archivo": "sinohydro.png"
+  },
+  {
+    "nombre": "Vidrio",
+    "archivo": "vidrio-.png"
   }
 ]

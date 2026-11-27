@@ -1,6 +1,6 @@
 {
   "app": "Daedalus",
-  "version": "14.4.3-test",
+  "version": "14.5.0",
   "cache": "disabled-in-test-build",
   "offline": true,
   "modules": [
@@ -9,11 +9,11 @@
     "condolencias"
   ],
   "changes": [
-    "Base: V14.4.2 con render consistente de Comunicados",
-    "Condolencias: corrige cálculo de altura en móvil usando coordenadas lógicas no escaladas",
-    "Condolencias: el pie Descanse en paz vuelve a colocarse después del contenido",
-    "Condolencias: ancho, tipografía, saltos de línea y altura final independientes del tamaño del preview",
-    "Comunicados y Titulares sin cambios respecto de V14.4.2",
-    "Service Worker/PWA permanece desactivado SOLO en el repositorio de pruebas"
+    "Titulares: nueva interfaz (contenido, pieza y propiedades), editor ampliable e inspector plegable",
+    "Titulares: lector de WhatsApp, composición tipográfica equilibrada y banda adaptativa",
+    "Titulares: manipulación directa de fotografía, marca (tiradores) y bloque",
+    "Titulares: Provincia por defecto; Marca del caso se activa al elegir una marca",
+    "Biblioteca de marcas: catalogo.json con las 38 marcas publicadas como referencia",
+    "Comunicados y Condolencias sin cambios"
   ]
 }
