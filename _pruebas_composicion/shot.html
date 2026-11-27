@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#000}iframe{border:0;position:fixed;inset:0;width:100vw;height:100vh}</style>
+<iframe id="f"></iframe>
+<script>
+// Solo pruebas locales: carga la página en un iframe y la rellena con un texto ficticio para capturas.
+const q=new URLSearchParams(location.search);
+const TEXT='Los Ríos
+Fiscalía procesa a dos personas por robo agravado: los hechos ocurrieron en Babahoyo
+IG
+La Fiscalía presentó los elementos de convicción en la audiencia de formulación de cargos.
+Los procesados fueron aprehendidos en flagrancia por la Policía.';
+const f=document.getElementById("f");if(q.get("w")){f.style.width=q.get("w")+"px";f.style.height=q.get("h")+"px"}
+f.onload=()=>setTimeout(()=>{const w=f.contentWindow,d=w.document;
+ if(q.get('empty')!=='1'){d.getElementById('pasteBox').value=q.get('t')||TEXT;w.applyBox();}
+ if(q.get('fmt'))d.querySelector(`.tab[data-format="${q.get('fmt')}"]`).click();
+ if(q.get('mode')==='case')d.querySelector('.modeBtn[data-mode="case"]').click();
+ if(q.get('photo')==='1'){const c=d.createElement('canvas');c.width=1600;c.height=1067;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,1067);g.addColorStop(0,'#41586e');g.addColorStop(1,'#1a1612');x.fillStyle=g;x.fillRect(0,0,1600,1067);x.fillStyle='#8c7a5c';x.fillRect(0,700,1600,367);x.fillStyle='#2a2f36';for(let i=0;i<7;i++)x.fillRect(120+i*210,330-(i%3)*60,150,420+(i%3)*60);
+   const url=c.toDataURL('image/jpeg',.9);
+   if(w.loadPhoto)c.toBlob(b=>w.loadPhoto(new w.File([b],'foto_prueba.jpg',{type:'image/jpeg'})),'image/jpeg',.9);
+   else w.eval(`(()=>{const i=new Image();i.onload=()=>{img=i;imageReady=true;render()};i.src='${url}'})()`)}
+ if(q.get('brand')==='1')setTimeout(()=>{const b=d.querySelector('#brandGrid .brandCard');if(b)b.click()},400);
+ if(q.get('panel'))w.setPanel(q.get('panel'));
+ if(q.get('act'))setTimeout(()=>w.eval(q.get('act')),1300); // solo pruebas locales
+ if(q.get('guides')==='1'){const g=d.getElementById('showGuides');g.checked=true;g.dispatchEvent(new Event('change'))}
+},600);
+f.src='../'+(q.get('page')||'titulares.html')+'?r='+Date.now();
+</script>

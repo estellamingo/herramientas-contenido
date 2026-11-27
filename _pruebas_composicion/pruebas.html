@@ -1,0 +1,45 @@
+<!doctype html><meta charset="utf-8"><title>Pruebas de regresión · Titulares</title>
+<link rel="icon" href="data:,">
+<style>
+body{font:14px system-ui,sans-serif;background:#141518;color:#ededef;margin:24px}
+button{font:inherit;padding:8px 14px;margin-right:8px;border-radius:8px;border:1px solid #444;background:#24262b;color:#fff;cursor:pointer}
+pre{white-space:pre-wrap;background:#1c1d21;padding:12px;border-radius:8px}
+.ok{color:#5fd38d}.ko{color:#ff6b6b}
+iframe{width:1280px;height:800px;border:1px solid #333;margin-top:16px;transform:scale(.5);transform-origin:0 0}
+</style>
+<h1>Pruebas de regresión · Titulares</h1>
+<p>Lector de WhatsApp (20 pruebas) y 21 PNG (7 casos × 3 formatos) comparados píxel a píxel con <code>referencias_14.5.0/</code>.
+«Generar referencias» sobrescribe esa carpeta y requiere <code>saveserver.py</code>.</p>
+<button id="run">Ejecutar pruebas</button><button id="gen">Generar referencias</button>
+<pre id="out">Listo.</pre>
+<iframe id="f"></iframe>
+<script>
+// Solo local. Carga titulares.html, le inyecta harness.js y compara cada exportación con la referencia aprobada.
+const REF='referencias_14.5.0', FMTS=['square','story','portrait'];
+const out=document.getElementById('out'), f=document.getElementById('f');
+const log=(s,c)=>{const e=document.createElement('div');e.textContent=s;if(c)e.className=c;out.appendChild(e)};
+function load(){return new Promise(res=>{f.onload=()=>{const w=f.contentWindow,s=w.document.createElement('script');
+  s.src=new URL('harness.js',location.href).href+'?'+Date.now();s.onload=()=>setTimeout(()=>res(w),500);w.document.body.appendChild(s)};
+  f.src='../titulares.html?r='+Date.now()})}
+const pixels=async blob=>{const b=await createImageBitmap(blob),c=new OffscreenCanvas(b.width,b.height),x=c.getContext('2d');x.drawImage(b,0,0);return x.getImageData(0,0,b.width,b.height)};
+async function compare(blob,url){
+  const r=await fetch(url+'?'+Date.now());if(!r.ok)return 'sin referencia';
+  const [a,b]=await Promise.all([pixels(blob),pixels(await r.blob())]);
+  if(a.width!==b.width||a.height!==b.height)return `tamaño ${a.width}×${a.height} ≠ ${b.width}×${b.height}`;
+  let n=0;for(let i=0;i<a.data.length;i+=4)if(Math.abs(a.data[i]-b.data[i])>2||Math.abs(a.data[i+1]-b.data[i+1])>2||Math.abs(a.data[i+2]-b.data[i+2])>2)n++;
+  return n;
+}
+async function run(gen){
+  out.textContent='';const w=await load();let fails=0;
+  for(const l of w.runParseTests()){const ok=l.startsWith('OK');if(!ok)fails++;log(l,ok?'ok':'ko')}
+  for(const tc of w.TEST_CASES){await w.applyCase(tc);
+    for(const fmt of FMTS){const blob=await w.renderForExport(fmt),name=`${tc.id}_${fmt}.png`;
+      if(gen){const r=await fetch(`/__save?dir=${REF}&name=${name}`,{method:'POST',body:blob});log(`${r.ok?'guardada':'ERROR al guardar'} ${name}`,r.ok?'ok':'ko');if(!r.ok)fails++;continue}
+      const d=await compare(blob,`${REF}/${name}`);const ok=d===0;if(!ok)fails++;
+      log(`${ok?'OK   ':'FALLA'} ${name}${ok?'':' → '+(typeof d==='number'?d+' píxeles distintos':d)}`,ok?'ok':'ko')}}
+  log(fails?`${fails} fallos`:'Todo correcto',fails?'ko':'ok');window.__done=fails;
+}
+document.getElementById('run').onclick=()=>run(false);
+document.getElementById('gen').onclick=()=>confirm('¿Sobrescribir las referencias con la versión actual de titulares.html?')&&run(true);
+if(new URLSearchParams(location.search).get('auto')==='1')run(false);
+</script>

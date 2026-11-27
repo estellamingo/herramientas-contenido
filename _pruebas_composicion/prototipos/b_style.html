@@ -1,0 +1,56 @@
+<style>
+/* ===== PROTOTIPO B ===== */
+.protoTag{font-size:var(--fs-xs);color:var(--text-3);border:1px solid var(--line-2);border-radius:999px;padding:2px 8px}
+.bTop .topCenter{position:absolute;left:50%;transform:translateX(-50%)}
+.bTop{position:relative}
+.bTop .exportGroup{margin-left:auto}
+.bTop .exportGroup .btn{height:32px}
+.bTop .formats{width:220px}
+.ws{display:grid;height:calc(100dvh - var(--top) - var(--safe-t));grid-template-columns:64px auto minmax(0,1fr)}
+.rail{display:flex;flex-direction:column;gap:2px;padding:var(--s2) 6px;background:var(--surface);border-right:1px solid var(--line)}
+.rail button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;border:0;border-radius:var(--r-sm);background:transparent;color:var(--text-3);font-size:10.5px;transition:background-color var(--t) var(--ease),color var(--t) var(--ease)}
+.rail button svg{width:20px;height:20px}
+.rail button:hover{color:var(--text);background:var(--raised)}
+.rail button.active{color:var(--text);background:var(--raised-2)}
+.rail .dot{position:absolute;top:6px;right:10px;width:6px;height:6px;border-radius:50%;background:var(--danger)}
+.drawer{width:380px;background:var(--surface);border-right:1px solid var(--line);overflow:hidden;display:flex;transition:width 200ms var(--ease)}
+.ws[data-pane=""] .drawer{width:0;border:0}
+.ws.wide .drawer{width:min(720px,52vw)}
+.pane{display:none;flex-direction:column;width:100%;min-width:300px;min-height:0}
+.ws[data-pane=text] .pane[data-pane=text],.ws[data-pane=brand] .pane[data-pane=brand],.ws[data-pane=comp] .pane[data-pane=comp]{display:flex}
+.paneHead{display:flex;align-items:center;gap:2px;padding:var(--s3) var(--s3) var(--s3) var(--s4);border-bottom:1px solid var(--line);min-height:52px}
+.paneHead h2{font-size:var(--fs-md);margin-right:auto}
+.paneBody{padding:var(--s4);overflow:auto}
+.pane[data-pane=text] .pasteBox{flex:1;margin:var(--s3) var(--s3) 0;width:auto;min-height:0;max-height:none;resize:none;field-sizing:fixed;font-size:14px;line-height:1.6;padding:var(--s4)}
+.ws.wide .pane[data-pane=text] .pasteBox{font-size:15.5px;line-height:1.7;padding:var(--s5) var(--s6)}
+.pane[data-pane=text] .notes{margin:var(--s2) var(--s3) var(--s3)}
+.ws.wide .brandGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.bCanvas{grid-area:auto;display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"stage" "actions"}
+.bCanvas .stage{position:relative;padding:var(--s5) var(--s6) var(--s2)}
+.photoEmpty{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:40px;padding:0 var(--s4);background:rgba(20,21,24,.86);backdrop-filter:blur(6px);box-shadow:inset 0 0 0 1px var(--line-2)}
+.photoEmpty.hidden2{display:none}
+.ctxCard{position:absolute;z-index:6;width:300px;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-md);box-shadow:0 12px 32px rgba(0,0,0,.45)}
+.ctxCard.compact{width:auto}
+.ctxHead{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 6px 12px;border-bottom:1px solid var(--line);font-size:var(--fs-sm)}
+.ctxSec{display:none;padding:var(--s3)}
+.ctxSec.show{display:block}
+.ctxSec.row.show{display:flex;align-items:center;gap:var(--s2)}
+.ctxSec .lines{max-height:220px;overflow:auto}
+.pct{font-size:var(--fs-sm);color:var(--text-2);font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
+.bCanvas #photoThumb,.bCanvas #photoName{display:none!important}
+.hintLine{font-size:var(--fs-xs);color:var(--text-3)}
+.pane .switch{margin:var(--s2) 0}
+.pane .compActions{padding:var(--s2) 0;margin-left:calc(-1 * var(--s2))}
+@media (max-width:1279px){
+  .protoTag{display:none}
+  .drawer{width:340px}
+  .ws.wide .drawer{width:min(560px,58vw)}
+  .bCanvas .stage{padding:var(--s4)}
+  .bTop .topCenter{position:static;transform:none;margin-left:var(--s4)}
+}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-brand" viewBox="0 0 24 24"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2 8 12.7 4 8.8 9.5 8z"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></symbol>
+  <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7"/></symbol>
+</svg>

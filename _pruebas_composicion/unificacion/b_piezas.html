@@ -1,0 +1,69 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><base href="../../">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Daedalus · Propuesta B · Piezas abiertas</title>
+<link rel="icon" href="assets/icons/daedalus.svg"><link rel="stylesheet" href="css/fonts.css"><link rel="stylesheet" href="_pruebas_composicion/unificacion/shared.css">
+<style>
+/* B: modelo de documentos. Varias piezas abiertas a la vez, como pestañas; «Nueva pieza» elige el producto */
+.tabs{display:flex;align-items:flex-end;gap:2px;height:100%;margin-left:var(--s4);min-width:0;overflow-x:auto;scrollbar-width:none}
+.dtab{display:flex;align-items:center;gap:8px;height:36px;max-width:240px;padding:0 6px 0 12px;border:0;border-radius:8px 8px 0 0;background:transparent;color:var(--text-2);font-size:var(--fs-sm);white-space:nowrap}
+.dtab span.t{overflow:hidden;text-overflow:ellipsis}
+.dtab:hover{background:var(--raised);color:var(--text)}
+.dtab.active{background:var(--bg);color:var(--text);box-shadow:inset 0 1px 0 var(--line-2)}
+.dtab .x{width:22px;height:22px;border:0;border-radius:4px;background:transparent;color:var(--text-3);display:grid;place-items:center}
+.dtab .x:hover{background:var(--raised-2);color:var(--text)}
+.newBtn{margin-left:4px;align-self:center}
+.menu{position:absolute;z-index:60;top:calc(var(--top) - 4px);width:340px;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-md);box-shadow:0 16px 40px rgba(0,0,0,.5);padding:6px}
+.menu button{display:flex;gap:12px;align-items:flex-start;width:100%;padding:10px;border:0;border-radius:var(--r-sm);background:transparent;text-align:left;color:var(--text)}
+.menu button:hover{background:var(--raised)}
+.menu small{display:block;color:var(--text-3);font-size:var(--fs-xs);margin-top:2px}
+.menu .prodIcon{width:22px;height:22px;font-size:12px;border-radius:6px;margin-top:1px}
+.pieceSel{display:none}
+@media (max-width:899px){
+  .tabs,.newBtn{display:none}
+  .pieceSel{display:flex;margin-left:var(--s2);flex:1;min-width:0}
+  .pieceSel .btn{width:100%;justify-content:space-between}
+  .menu{left:8px!important;right:8px;width:auto}
+}
+</style></head><body>
+<header class="topbar" style="padding-top:var(--safe-t)">
+  <span class="wordmark"><img src="assets/icons/daedalus.svg" alt="">Daedalus</span>
+  <nav class="tabs" id="tabs" aria-label="Piezas abiertas"></nav>
+  <button class="btn quiet sm newBtn" id="newBtn">${'+'}</button>
+  <div class="pieceSel"><button class="btn sm" id="pieceSel"></button></div>
+  <span class="end"><span class="protoTag">Propuesta B · Piezas abiertas</span></span>
+</header>
+<main class="ws" id="ws" data-panel="preview"></main>
+<script src="_pruebas_composicion/unificacion/shared.js"></script>
+<script>
+document.body.insertAdjacentHTML('afterbegin',ICONS);
+$('#ws').innerHTML=workspaceHTML();
+$('#newBtn').innerHTML=ic('i-plus')+'Nueva pieza';
+const titleOf=p=>({titulares:'Los Ríos · robo agravado',comunicados:'Vacaciones · Dirección Administrativa',condolencias:'Stefano Noboa Valbonesi'}[p.product]);
+let pieces=[newPiece('titulares'),newPiece('comunicados'),newPiece('condolencias')],active=0;
+const q=new URLSearchParams(location.search);if(q.get('i'))active=+q.get('i');
+function paint(){
+  $('#tabs').innerHTML=pieces.map((p,i)=>{const P=PRODUCTS[p.product];return`<div class="dtab ${i===active?'active':''}" data-i="${i}" role="tab" tabindex="0"><span class="prodIcon ${P.cls}">${P.letter}</span><span class="t">${titleOf(p)}</span><button class="x" data-close="${i}" aria-label="Cerrar">${ic('i-x')}</button></div>`}).join('');
+  $$('#tabs .dtab').forEach(t=>t.onclick=e=>{if(e.target.closest('[data-close]'))return;active=+t.dataset.i;paint()});
+  $$('#tabs [data-close]').forEach(b=>b.onclick=()=>{pieces.splice(+b.dataset.close,1);if(!pieces.length)pieces=[newPiece('titulares')];active=Math.min(active,pieces.length-1);paint()});
+  const p=pieces[active],P=PRODUCTS[p.product];
+  $('#pieceSel').innerHTML=`<span style="display:flex;gap:8px;align-items:center;min-width:0"><span class="prodIcon ${P.cls}">${P.letter}</span><span style="overflow:hidden;text-overflow:ellipsis">${titleOf(p)}</span></span>${ic('i-down')}`;
+  mountPiece(p,els());
+}
+function menu(anchor,withOpen){
+  document.querySelector('.menu')?.remove();
+  const m=document.createElement('div');m.className='menu';
+  const r=anchor.getBoundingClientRect();m.style.left=Math.max(8,r.left)+'px';
+  m.innerHTML=(withOpen?`<div style="padding:6px 10px;font-size:var(--fs-xs);color:var(--text-3)">Piezas abiertas</div>`+pieces.map((p,i)=>{const P=PRODUCTS[p.product];return`<button data-go="${i}"><span class="prodIcon ${P.cls}">${P.letter}</span><span>${titleOf(p)}<small>${P.name}</small></span></button>`}).join('')+'<div style="height:1px;background:var(--line);margin:6px 0"></div>':'')
+   +`<div style="padding:6px 10px;font-size:var(--fs-xs);color:var(--text-3)">Nueva pieza</div>`+Object.entries(PRODUCTS).map(([k,P])=>`<button data-new="${k}"><span class="prodIcon ${P.cls}">${P.letter}</span><span>${P.name}<small>${P.desc}</small></span></button>`).join('');
+  document.body.appendChild(m);
+  m.querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>{pieces.push(newPiece(b.dataset.new));active=pieces.length-1;m.remove();paint()});
+  m.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{active=+b.dataset.go;m.remove();paint()});
+  setTimeout(()=>document.addEventListener('pointerdown',function f(e){if(!m.contains(e.target)){m.remove();document.removeEventListener('pointerdown',f)}}),0);
+}
+$('#newBtn').onclick=e=>menu(e.currentTarget,false);
+$('#pieceSel').onclick=e=>menu(e.currentTarget,true);
+paint();mountMobileNav($('#ws'));
+if(q.get('menu')==='1')$('#newBtn').click();
+if(q.get('panel'))document.querySelector(`.mnav [data-panel=${q.get('panel')}]`)?.click();
+if(q.get('msel')==='1')setTimeout(()=>$('#pieceSel').click(),50);
+</script></body></html>

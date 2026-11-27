@@ -1,0 +1,119 @@
+<header class="topbar">
+  <a href="index.html" aria-label="Volver al inicio de Daedalus"><svg class="i"><use href="#i-back"/></svg>Daedalus</a>
+  <span class="crumbSep" aria-hidden="true"></span>
+  <h1>Titulares</h1><span class="protoTag">Propuesta A · Editor con panel de propiedades</span>
+  <a class="end" href="comunicado.html">Comunicados</a>
+</header>
+<main id="app" class="app protoA" data-panel="content">
+  <!-- Izquierda: el texto ocupa toda la altura -->
+  <section class="col col-content" aria-label="Contenido">
+    <div class="editorSec">
+      <div class="secHead"><h2 id="hText">Texto del redactor</h2><button id="pasteClear" type="button" class="btn quiet sm"><svg class="i" aria-hidden="true"><use href="#i-clear"/></svg>Limpiar</button></div>
+      <textarea id="pasteBox" class="pasteBox" spellcheck="true" aria-labelledby="hText" placeholder="Pega aquí los mensajes de WhatsApp…"></textarea>
+      <div id="pasteReport" class="notes" aria-live="polite"></div>
+      <input type="hidden" id="place"><input type="hidden" id="title"><input type="hidden" id="subtitle"><input type="hidden" id="bullet1"><input type="hidden" id="bullet2">
+    </div>
+    <div class="dock">
+      <div class="dockRow">
+        <span class="dockLabel">Fotografía</span>
+        <img id="photoThumb" class="photoThumb sm" alt="" hidden>
+        <span id="photoName" class="photoName" hidden></span>
+        <label id="photoBtn" class="btn sm filebtn"><svg class="i" aria-hidden="true"><use href="#i-upload"/></svg><span id="photoBtnLabel">Cargar fotografía</span><input id="imageFile" type="file" accept="image/*"></label>
+      </div>
+      <div id="imageStatus" class="notes" aria-live="polite"></div>
+      <div class="dockRow">
+        <span class="dockLabel" id="hId">Identificación</span>
+        <div class="seg grow" role="group" aria-labelledby="hId">
+          <button type="button" class="modeBtn active" data-mode="geo">Provincia</button>
+          <button type="button" class="modeBtn" data-mode="case">Marca del caso</button>
+        </div>
+      </div>
+      <div id="geoFields"></div>
+      <div class="dockRow" id="brandRow" hidden>
+        <span class="dockLabel"></span>
+        <button type="button" id="openLib" class="btn sm grow brandPick"><img id="brandPickImg" alt="" hidden><span id="brandPickName">Elegir marca</span><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></button>
+      </div>
+    </div>
+    <!-- Biblioteca desplegable: se abre sobre el borde del lienzo -->
+    <div id="libDrawer" class="libDrawer" role="dialog" aria-label="Biblioteca de marcas">
+      <div class="secHead pad"><h2>Biblioteca de marcas</h2><button type="button" id="closeLib" class="btn quiet sm" aria-label="Cerrar biblioteca"><svg class="i"><use href="#i-x"/></svg></button></div>
+      <div id="caseFields" class="hidden libBody">
+        <div class="search"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input id="brandSearch" type="search" placeholder="Buscar marca…" aria-label="Buscar marca" autocomplete="off"></div>
+        <div id="recentBrandsWrap" class="hidden"><div class="groupLabel"><span>Recientes</span></div><div id="recentBrands" class="brandGrid recents"></div></div>
+        <div class="groupLabel"><span>Biblioteca</span><span id="brandCount"></span></div>
+        <div id="brandGrid" class="brandGrid"></div>
+        <div class="libActions">
+          <button id="syncBrands" class="btn quiet sm" type="button">Actualizar biblioteca</button>
+          <label class="btn quiet sm filebtn">Usar un PNG temporal<input id="caseLogoFile" type="file" accept="image/png,.png"></label>
+        </div>
+        <div id="brandSyncMeta" class="meta"></div><div id="caseLogoStatus" class="meta"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Centro: la pieza -->
+  <section class="col col-preview" aria-label="Pieza">
+    <div class="previewBar">
+      <div class="seg formats" role="tablist" aria-label="Formato">
+        <button class="tab active" data-format="square" role="tab" aria-selected="true">1:1</button>
+        <button class="tab" data-format="portrait" role="tab" aria-selected="false">4:5</button>
+        <button class="tab" data-format="story" role="tab" aria-selected="false">9:16</button>
+      </div>
+    </div>
+    <div id="stage" class="stage"><canvas id="canvas" width="1080" height="1080" tabindex="0" aria-label="Pieza"></canvas></div>
+    <div class="canvasBar">
+      <div class="ctx">
+        <button id="brandChip" type="button" class="selChip" hidden>Marca seleccionada<svg class="i"><use href="#i-x"/></svg></button>
+        <button id="resetCrop" type="button" class="btn quiet sm" hidden><svg class="i"><use href="#i-reset"/></svg><span id="resetLabel">Restablecer encuadre</span></button>
+        <div id="renderStatus" class="status" role="status"></div>
+      </div>
+      <div class="exportGroup">
+        <button id="downloadAll" type="button" class="btn">Los 3 formatos</button>
+        <button id="download" type="button" class="btn primary"><svg class="i"><use href="#i-download"/></svg><span id="downloadLabel">Descargar 1:1</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Derecha: propiedades del elemento seleccionado -->
+  <aside class="col col-compose" aria-label="Propiedades">
+    <div class="compHead"><h2><span id="inspTitle">Pieza</span><span id="compFormat" class="fmtTag"></span></h2><label class="switch"><input id="showGuides" type="checkbox">Guías</label></div>
+    <div id="compLegacyNote" class="note hidden">Motor anterior</div>
+    <div id="compBody">
+      <div class="layers" role="listbox" aria-label="Elementos de la pieza">
+        <button type="button" data-sel="brand" class="layer" id="layerBrand"><svg class="i"><use href="#i-brand"/></svg><span>Marca del caso</span></button>
+        <button type="button" data-sel="title" class="layer"><svg class="i"><use href="#i-type"/></svg><span>Titular</span></button>
+        <button type="button" data-sel="sub" class="layer"><svg class="i"><use href="#i-type2"/></svg><span>Secundario</span></button>
+        <button type="button" data-sel="band" class="layer"><svg class="i"><use href="#i-band"/></svg><span>Banda</span></button>
+        <button type="button" data-sel="photo" class="layer"><svg class="i"><use href="#i-photo"/></svg><span>Fotografía</span></button>
+      </div>
+      <div id="compWarnings" class="notes" aria-live="polite"></div>
+      <div class="insp" data-for="none"><p class="empty">Selecciona un elemento en la pieza o en la lista.</p></div>
+      <div class="insp" data-for="title">
+        <div class="ctl"><label for="titleW">Ancho</label><output id="titleWV" for="titleW"></output><input id="titleW" class="range" type="range" min="480" max="940" step="2" value="940"></div>
+        <div class="ctlLabel">Líneas</div>
+        <div id="titleChips" class="lines title"></div>
+        <p class="caption">Toca una palabra para cortar la línea después de ella. Arrastra el bloque en la pieza para subirlo o bajarlo.</p>
+      </div>
+      <div class="insp" data-for="sub">
+        <div class="ctl"><label for="subW">Ancho</label><output id="subWV" for="subW"></output><input id="subW" class="range" type="range" min="480" max="940" step="2" value="940"></div>
+        <div class="ctlLabel">Líneas</div>
+        <div id="subChips" class="lines sub"></div>
+      </div>
+      <div class="insp" data-for="band">
+        <div class="ctl"><label for="blockY">Posición vertical</label><output id="blockYV" for="blockY"></output><input id="blockY" class="range bipolar" type="range" min="-400" max="400" step="2" value="0"></div>
+        <div class="ctl"><label for="bandOp">Opacidad</label><output id="bandOpV" for="bandOp"></output><input id="bandOp" class="range" type="range" min="0.15" max="0.5" step="0.01" value="0.3"></div>
+        <p class="caption">También puedes arrastrar la banda en la pieza.</p>
+      </div>
+      <div class="insp" data-for="brand">
+        <div class="readout"><span>Tamaño</span><output id="brandSize"></output></div>
+        <div class="btnCol"><button type="button" class="btn sm" data-act="openLib">Cambiar marca</button><button type="button" class="btn quiet sm" data-act="resetBrand"><svg class="i"><use href="#i-reset"/></svg>Restablecer marca</button></div>
+        <p class="caption">Arrastra las esquinas para cambiar el tamaño; la proporción se mantiene.</p>
+      </div>
+      <div class="insp" data-for="photo">
+        <div class="readout"><span>Zoom</span><output id="photoZoom"></output></div>
+        <div class="btnCol"><label class="btn sm filebtn">Sustituir fotografía<input id="imageFile2" type="file" accept="image/*"></label><button type="button" class="btn quiet sm" data-act="resetPhoto"><svg class="i"><use href="#i-reset"/></svg>Restablecer encuadre</button></div>
+      </div>
+      <div class="compActions"><button id="resetComp" type="button" class="btn quiet sm"><svg class="i"><use href="#i-reset"/></svg><span id="resetCompLabel">Restablecer 1:1</span></button><button id="resetCompAll" type="button" class="btn quiet sm">Restablecer los 3</button></div>
+    </div>
+  </aside>
+</main>
