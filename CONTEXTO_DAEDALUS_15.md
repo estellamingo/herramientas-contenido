@@ -205,7 +205,14 @@ Reglas: los motores se reutilizan tal cual; solo se mueven y se aíslan sus sele
 - ✅ Tres prototipos navegables (A, B, C) con el sistema de diseño compartido — `_pruebas_composicion/unificacion/`.
 - ✅ Dirección aprobada: A + detección de C.
 - ✅ Rama `dev/daedalus-15` creada desde `f8b22dd`, con prototipos, análisis, pruebas y referencias.
-- ⏳ **Implementación de 15.0: no iniciada.** Ningún módulo funcional ha sido modificado.
+- ✅ **28-11-2026 (Windows): implementación de 15.0, tareas 1–7 y 9–10 de la sección 10.** `index.html` es la app unificada:
+  - `css/daedalus.css` (CSS de Titulares 14.5.0 literal + armazón), `js/shell/shell.js` (conmutador, vista Original/4:5 y escala de documentos, barra de formato de Comunicados, inspectores, detección al pegar).
+  - `js/productos/titulares/titulares.js`: scripts de `titulares.html` copiados literalmente (cero cambios de lógica).
+  - Comunicados: usa `js/core/*` y `js/app.js` sin cambios; exportador propio en `js/productos/comunicados/exporter.js` (mide el texto sin escala en la posición canónica 410,72 → salida idéntica a 14.5.0 a cualquier tamaño de ventana).
+  - Condolencias: copia en `js/productos/condolencias/condolencias.js` con IDs aislados (`conDateInput`, `conArtboard`).
+  - `js/export/social.js`: exportación común de documentos (4:5 azul, ZIP, compartir).
+  - Las páginas 14.5.0 (`titulares.html`, `comunicado.html`, `condolencias.html` y sus JS) siguen intactas como respaldo.
+- ⏳ Pendiente: tarea 8 en dispositivos reales (iOS Safari, Android Chrome); revisión visual del responsable; decidir si las páginas antiguas redirigen a `index.html?p=…`.
 
 Los prototipos **no componen en vivo**: muestran exportaciones reales de 14.5.0 como imágenes estáticas (`unificacion/img/`). La biblioteca del prototipo sí lee el `catalogo.json` real (38 marcas).
 
@@ -252,7 +259,9 @@ Cada fase termina con pruebas en verde y un commit en `dev/daedalus-15`.
 - «Generar referencias» sobrescribe `referencias_14.5.0/`: **solo** si se aprueba un cambio gráfico intencionado (nunca para «arreglar» una prueba que falla).
 - La pestaña debe estar visible: los navegadores frenan los temporizadores en pestañas ocultas (el banco ya sustituye `requestAnimationFrame` por `setTimeout`).
 
-**Comunicados y Condolencias:** todavía sin banco automático (tarea 1 de la sección 10). Mientras tanto, comparación manual: exportar el contenido de ejemplo de cada página en 14.5.0 y en la nueva versión y comparar.
+**Comunicados y Condolencias (automáticas):** `harness_docs.js`, 4 casos ficticios por producto (original y 4:5), en el mismo `pruebas.html`. El selector «Versión» prueba las páginas 14.5.0, la app (`index.html`) o ambas (`?target=both&auto=1`). Resultado esperado con «Ambas»: **114 OK** (57 por versión).
+
+**Referencias por plataforma:** el antialiasing del texto difiere entre macOS y Windows. `referencias_14.5.0/` es la línea base de macOS (solo Titulares); `referencias_14.5.0_win/` la de Windows (los tres productos), generada con el código de `f8b22dd`. `pruebas.html` elige la carpeta según el sistema (`?ref=` la fuerza). En macOS faltan las referencias de Comunicados y Condolencias: generarlas con «Generar referencias de Comunicados y Condolencias» (usa siempre las páginas 14.5.0).
 
 **Manual (cada fase):** 1440, 1100 y 390 px; exportar en los tres productos; Provincia ↔ Marca; biblioteca con 38 marcas; móvil real (iOS y Android) antes de publicar.
 

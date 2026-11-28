@@ -35,7 +35,7 @@ window.applyDocCase=async function(product,tc){
     const set=(id,v)=>{const e=document.getElementById(id);e.value=v;fire(e)};
     set('bodyInput',tc.body);set('signatureInput',tc.signature);set('dateInput',tc.date);
   }else{
-    const ed=document.getElementById('editor'),d=document.getElementById(window.CON_DATE_ID||'dateInput');
+    const ed=document.getElementById('editor'),d=document.getElementById('conDateInput')||document.getElementById('dateInput');
     d.value=tc.date;ed.innerHTML=tc.html;fire(ed);fire(d);
   }
   await wait(200);

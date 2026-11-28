@@ -1,19 +1,23 @@
 {
   "app": "Daedalus",
-  "version": "14.5.0",
+  "version": "15.0.0",
   "cache": "disabled-in-test-build",
   "offline": true,
   "modules": [
-    "comunicados",
     "titulares",
+    "comunicados",
     "condolencias"
   ],
   "changes": [
-    "Titulares: nueva interfaz (contenido, pieza y propiedades), editor ampliable e inspector plegable",
-    "Titulares: lector de WhatsApp, composición tipográfica equilibrada y banda adaptativa",
-    "Titulares: manipulación directa de fotografía, marca (tiradores) y bloque",
-    "Titulares: Provincia por defecto; Marca del caso se activa al elegir una marca",
-    "Biblioteca de marcas: catalogo.json con las 38 marcas publicadas como referencia",
-    "Comunicados y Condolencias sin cambios"
+    "Un único espacio de trabajo (index.html) con conmutador Titulares · Comunicados · Condolencias; cada producto conserva su borrador",
+    "Sistema de diseño de Titulares 14.5.0 compartido por los tres productos (css/daedalus.css)",
+    "Comunicados: barra de formato (Negrita, Viñeta, Lista, Sangría, Doble) que escribe las marcas del parser; vista Original/4:5; inspector de documento",
+    "Comunicados: el lienzo se escala y ya no desborda en escritorio ni móvil; la exportación es idéntica a 14.5.0 a cualquier tamaño de ventana",
+    "Condolencias: vista Original/4:5; inspector con la jerarquía del texto seleccionado",
+    "Exportación común de los documentos (js/export/social.js): adaptación 4:5, ZIP y compartir sin código duplicado",
+    "Detección del tipo de contenido al pegar: sugerencia que no bloquea («Cambiar» / «Ignorar»), nunca automática",
+    "Móvil: Contenido · Pieza · Composición en los tres productos",
+    "Titulares sin cambios de lógica; biblioteca con las 38 marcas",
+    "titulares.html, comunicado.html y condolencias.html se mantienen como respaldo durante la transición"
   ]
 }
