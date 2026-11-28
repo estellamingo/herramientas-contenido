@@ -212,6 +212,8 @@ Reglas: los motores se reutilizan tal cual; solo se mueven y se aíslan sus sele
   - Condolencias: copia en `js/productos/condolencias/condolencias.js` con IDs aislados (`conDateInput`, `conArtboard`).
   - `js/export/social.js`: exportación común de documentos (4:5 azul, ZIP, compartir).
   - Las páginas 14.5.0 (`titulares.html`, `comunicado.html`, `condolencias.html` y sus JS) siguen intactas como respaldo.
+- ✅ **28-11-2026: rediseño de la interfaz** (auditoría en `_pruebas_composicion/unificacion/AUDITORIA_DISENO_15.md`, sistema en **`DESIGN.md`**): Comunicados y Condolencias a dos columnas sin inspector; barras de formato nuevas con estado activo e historial; fecha común (`js/shell/fecha.js`); medida y salidas junto al formato y en el botón de exportar. Titulares sin cambios (capturas idénticas píxel a píxel).
+- Capturas antes/después (contenido ficticio, solo locales): `bash _pruebas_composicion/capturar.sh <carpeta>` → `_pruebas_composicion/capturas/<carpeta>/`.
 - ⏳ Pendiente: tarea 8 en dispositivos reales (iOS Safari, Android Chrome); revisión visual del responsable; decidir si las páginas antiguas redirigen a `index.html?p=…`.
 
 Los prototipos **no componen en vivo**: muestran exportaciones reales de 14.5.0 como imágenes estáticas (`unificacion/img/`). La biblioteca del prototipo sí lee el `catalogo.json` real (38 marcas).
@@ -259,7 +261,7 @@ Cada fase termina con pruebas en verde y un commit en `dev/daedalus-15`.
 - «Generar referencias» sobrescribe `referencias_14.5.0/`: **solo** si se aprueba un cambio gráfico intencionado (nunca para «arreglar» una prueba que falla).
 - La pestaña debe estar visible: los navegadores frenan los temporizadores en pestañas ocultas (el banco ya sustituye `requestAnimationFrame` por `setTimeout`).
 
-**Comunicados y Condolencias (automáticas):** `harness_docs.js`, 4 casos ficticios por producto (original y 4:5), en el mismo `pruebas.html`. El selector «Versión» prueba las páginas 14.5.0, la app (`index.html`) o ambas (`?target=both&auto=1`). Resultado esperado con «Ambas»: **114 OK** (57 por versión).
+**Comunicados y Condolencias (automáticas):** `harness_docs.js`, 4 casos ficticios por producto (original y 4:5), en el mismo `pruebas.html`. El selector «Versión» prueba las páginas 14.5.0, la app (`index.html`) o ambas (`?target=both&auto=1`). Resultado esperado con «Ambas»: **160 OK** (57 en las páginas 14.5.0, 57 de exportación en la app y 46 de interfaz de la app: fecha, barras de formato, selección, historial y distribución, en `harness_ui.js`).
 
 **Referencias por plataforma:** el antialiasing del texto difiere entre macOS y Windows. `referencias_14.5.0/` es la línea base de macOS (solo Titulares); `referencias_14.5.0_win/` la de Windows (los tres productos), generada con el código de `f8b22dd`. `pruebas.html` elige la carpeta según el sistema (`?ref=` la fuerza). En macOS faltan las referencias de Comunicados y Condolencias: generarlas con «Generar referencias de Comunicados y Condolencias» (usa siempre las páginas 14.5.0).
 

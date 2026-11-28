@@ -8,7 +8,7 @@ pre{white-space:pre-wrap;background:#1c1d21;padding:12px;border-radius:8px}
 iframe{width:1280px;height:800px;border:1px solid #333;margin-top:16px;transform:scale(.5);transform-origin:0 0}
 </style>
 <h1>Pruebas de regresión · Daedalus</h1>
-<p>Titulares: lector de WhatsApp (20 pruebas) y 21 PNG (7 casos × 3 formatos). Comunicados y Condolencias: 4 casos cada uno (original y 4:5).
+<p>Titulares: lector de WhatsApp (20 pruebas) y 21 PNG (7 casos × 3 formatos). Comunicados y Condolencias: 4 casos cada uno (original y 4:5). En la app, además, pruebas de interfaz (fecha, barras de formato, selección, historial, distribución).
 Todo se compara píxel a píxel con las referencias generadas con 14.5.0 (<code>f8b22dd</code>).
 «Versión» elige qué se prueba: las páginas 14.5.0 o la aplicación unificada (<code>index.html</code>). Las referencias se generan siempre con las páginas 14.5.0 y requieren <code>saveserver.py</code>.</p>
 <label>Versión <select id="target"><option value="app">Aplicación 15 (index.html)</option><option value="legacy">Páginas 14.5.0</option><option value="both">Ambas</option></select></label>
@@ -61,6 +61,8 @@ async function run(mode){
   const t=document.getElementById('target').value,targets=mode?['legacy']:t==='both'?['legacy','app']:[t];
   for(const tg of targets){
     if(mode!=='docs'){log(`Titulares · ${PAGES[tg].titulares}`,'h');fails+=await runTitulares(PAGES[tg].titulares,!!mode)}
+    if(!mode&&tg==='app'){log('Interfaz · fecha, barras de formato, selección, historial y distribución','h');
+      const w=await load('../index.html?p=comunicados','harness_ui.js');for(const l of await w.runUiTests()){const ok=l.startsWith('OK');if(!ok)fails++;log(l,ok?'ok':'ko')}}
     if(mode!=='titulares')for(const p of ['comunicados','condolencias']){log(`${p[0].toUpperCase()+p.slice(1)} · ${PAGES[tg][p]}`,'h');fails+=await runDocs(p,PAGES[tg][p],!!mode)}
   }
   log(fails?`${fails} fallos`:'Todo correcto',fails?'ko':'ok');window.__done=fails;

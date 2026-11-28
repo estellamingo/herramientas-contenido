@@ -1,14 +1,16 @@
-/* Daedalus 15 · Armazón: conmutador de producto, lienzo de documentos (Original/4:5), barras de formato,
-   inspector de documento y detección no invasiva del tipo de contenido.
-   Los motores de los productos no se tocan: el armazón solo lee su estado y escribe en sus campos como lo haría el usuario. */
+/* Daedalus 15 · Armazón: conmutador de producto, lienzo de documentos (Original/4:5), barras de formato con historial,
+   fecha común y detección no invasiva del tipo de contenido.
+   Los motores de los productos no se tocan: el armazón lee su estado y escribe en sus campos como lo haría el usuario. */
 (function(){
 const app=document.getElementById('app'),byId=id=>document.getElementById(id);
 const PRODUCTS=['titulares','comunicados','condolencias'];
 const NAMES={titulares:'Titulares',comunicados:'Comunicados',condolencias:'Condolencias'};
 const LOOKS={titulares:'Parece un titular para redes',comunicados:'Parece un comunicado',condolencias:'Parece una nota de condolencias'};
-const mobile=()=>matchMedia('(max-width:899px)').matches;
 const fire=el=>el.dispatchEvent(new Event('input',{bubbles:true}));
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+const isUndo=e=>(e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='z'&&!e.shiftKey;
+const isRedo=e=>(e.ctrlKey||e.metaKey)&&!e.altKey&&(e.key.toLowerCase()==='y'||(e.key.toLowerCase()==='z'&&e.shiftKey));
+const isBold=e=>(e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='b';
 
 /* ===== Conmutador: cambiar es instantáneo; cada producto conserva su borrador porque nada se destruye ===== */
 function setProduct(p){
@@ -16,6 +18,8 @@ function setProduct(p){
   if(p===app.dataset.product)return;
   if(app.classList.contains('textWide'))setWide(false);
   app.dataset.product=p;
+  // Los documentos no tienen pantalla de composición en móvil
+  if(p!=='titulares'&&app.dataset.panel==='compose')setPanel('content');
   document.querySelectorAll('#prodSwitch [data-p]').forEach(b=>{const on=b.dataset.p===p;b.classList.toggle('active',on);b.setAttribute('aria-selected',on)});
   document.title='Daedalus · '+NAMES[p];
   const u=new URL(location.href);u.searchParams.set('p',p);history.replaceState(null,'',u);
@@ -23,45 +27,46 @@ function setProduct(p){
 }
 document.querySelectorAll('#prodSwitch [data-p]').forEach(b=>b.addEventListener('click',()=>setProduct(b.dataset.p)));
 
-/* ===== Texto ampliado e inspector plegable en los documentos (mismas clases que Titulares) ===== */
-let inspBefore=true;
+/* ===== Texto ampliado en los documentos (mismas clases que Titulares) ===== */
 function setWide(w){
   if(app.dataset.product==='titulares'){if(app.classList.contains('textWide')!==w)byId('expandText').click();return}
-  if(w){inspBefore=!app.classList.contains('inspClosed');app.classList.add('inspClosed')}else if(inspBefore)app.classList.remove('inspClosed');
   app.classList.toggle('textWide',w);
   document.querySelectorAll('.expandDoc').forEach(b=>{b.setAttribute('aria-pressed',w);b.querySelector('span').textContent=w?'Volver a la pieza':'Ampliar';b.querySelector('use').setAttribute('href',w?'#i-shrink':'#i-expand')});
 }
 document.querySelectorAll('.expandDoc').forEach(b=>b.addEventListener('click',()=>setWide(!app.classList.contains('textWide'))));
-document.querySelectorAll('.docStrip').forEach(b=>b.addEventListener('click',()=>app.classList.remove('inspClosed')));
-document.querySelectorAll('.docInspClose').forEach(b=>b.addEventListener('click',()=>app.classList.add('inspClosed')));
 // Móvil: sin barra inferior mientras se escribe en cualquier campo (Titulares ya lo hace con sus cajas)
-document.addEventListener('focusin',e=>{if(e.target.matches('input[type=text],select,[contenteditable=true]'))document.body.classList.add('typing')});
+document.addEventListener('focusin',e=>{if(e.target.matches('input[type=text],input[type=date],select,[contenteditable=true]'))document.body.classList.add('typing')});
 
 /* ===== Lienzo de documento: escala para que nunca desborde y vista Original / 4:5 ===== */
 const SOCIAL_H=1350;
 const DOC={
-  comunicados:{stage:'comStage',vp:'comViewport',shell:'comShell',art:'artboard',height:a=>parseFloat(a.style.height)||357.52},
-  condolencias:{stage:'conStage',vp:'previewViewport',shell:'previewShell',art:'conArtboard',height:a=>Number(a.dataset.height)||0}
+  comunicados:{stage:'comStage',vp:'comViewport',shell:'comShell',art:'artboard',btn:'exportPngBtn',height:a=>parseFloat(a.style.height)||357.52},
+  condolencias:{stage:'conStage',vp:'previewViewport',shell:'previewShell',art:'conArtboard',btn:'exportBtn',height:a=>Number(a.dataset.height)||0}
 };
 const docFormat={comunicados:'orig',condolencias:'orig'};
 function fit(p){
   const d=DOC[p],st=byId(d.stage);if(!st||!st.clientWidth)return; // oculto: se encaja al mostrarse
-  const H=Math.ceil(d.height(byId(d.art))),hasSocial=H<SOCIAL_H,social=docFormat[p]==='4x5'&&hasSocial,boxH=social?SOCIAL_H:H;
+  const H=Math.ceil(d.height(byId(d.art))),hasSocial=H<SOCIAL_H;
+  const tab=document.querySelector(`[data-doc=${p}] [data-dfmt="4x5"]`);
+  tab.disabled=!hasSocial;tab.dataset.tip=hasSocial?'':'El original mide 1350 px o más: no lleva adaptación 4:5';
+  if(!hasSocial&&docFormat[p]==='4x5')selectFormat(p,'orig');
+  const social=docFormat[p]==='4x5',boxH=social?SOCIAL_H:H;
   const sh=byId(d.shell),vp=byId(d.vp),cs=getComputedStyle(st);
   sh.classList.toggle('social',social);sh.style.height=boxH+'px';sh.style.paddingTop=social?Math.round((SOCIAL_H-H)/2)+'px':'0';
   const aw=st.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),ah=st.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
   // Original: a lo ancho (los documentos largos se recorren con scroll). 4:5: la pieza entera a la vista.
   const s=Math.max(.1,Math.min(1,aw/1080,social?ah/boxH:Infinity));
   sh.style.transform=`scale(${s})`;vp.style.width=Math.floor(1080*s)+'px';vp.style.height=Math.floor(boxH*s)+'px';
-  const tab=document.querySelector(`[data-doc=${p}] [data-dfmt="4x5"]`);
-  tab.classList.toggle('alert',!hasSocial);tab.title=hasSocial?'':'El original mide 1350 px o más: no lleva adaptación 4:5';
-  outputs(p,H,hasSocial);
+  // Lo que se va a generar se dice donde se decide: medida junto al formato y en la etiqueta de exportar
+  document.querySelector(`[data-size=${p}]`).textContent=`1080 × ${social?SOCIAL_H:H} px`;
+  const label=byId(d.btn).querySelector('.expLabel');if(label)label.textContent=hasSocial?'Exportar original y 4:5':'Exportar original';
+}
+function selectFormat(p,f){
+  docFormat[p]=f;
+  document.querySelectorAll(`[data-doc=${p}] .dtab`).forEach(x=>{const on=x.dataset.dfmt===f;x.classList.toggle('active',on);x.setAttribute('aria-selected',on)});
 }
 window.DaedalusShell={fit,setProduct};
-document.querySelectorAll('[data-doc] .dtab').forEach(b=>b.addEventListener('click',()=>{
-  const g=b.closest('[data-doc]'),p=g.dataset.doc;docFormat[p]=b.dataset.dfmt;
-  g.querySelectorAll('.dtab').forEach(x=>{const on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-selected',on)});fit(p);
-}));
+document.querySelectorAll('[data-doc] .dtab').forEach(b=>b.addEventListener('click',()=>{const p=b.closest('[data-doc]').dataset.doc;selectFormat(p,b.dataset.dfmt);fit(p)}));
 // Comunicados mide su texto en el DOM: si se escribió con la pieza oculta (móvil), se vuelve a medir al mostrarla.
 const comVisible=()=>byId('comStage').clientWidth>0;
 let comWasVisible=false;
@@ -76,56 +81,136 @@ new ResizeObserver(refresh).observe(byId('conStage'));
 new MutationObserver(refresh).observe(app,{attributes:true,attributeFilter:['data-panel','data-product','class']});
 new MutationObserver(()=>fit('comunicados')).observe(byId('artboard'),{attributes:true,attributeFilter:['style']});
 
-/* ===== Inspector de documento: alto resultante, salidas y estructura ===== */
-const setOut=(k,v)=>{const e=document.querySelector(`[data-out="${k}"]`);if(e)e.textContent=v};
-function outputs(p,H,hasSocial){
-  const k=p==='comunicados'?'com':'con';
-  setOut(k+'-size',`1080 × ${H} px`);setOut(k+'-orig',`1080 × ${H}`);setOut(k+'-social',hasSocial?'1080 × 1350':'No (alto ≥ 1350)');
-  if(p==='comunicados'){
-    const n={paragraph:0,bullet:0,number:0,indent:0};
-    for(const b of parseBlocks(byId('bodyInput').value))n[b.type.startsWith('indent')?'indent':b.type]++;
-    for(const t in n)setOut('com-'+t,n[t]);
-  }else setOut('con-blocks',byId('contentRender').children.length);
-}
+/* ===== Barras de formato: una sola por producto, con estado activo, teclado y tamaño táctil ===== */
+// role=toolbar: una sola parada de tabulación; las flechas recorren los botones
+document.querySelectorAll('.fmtBar').forEach(bar=>{
+  const btns=()=>[...bar.querySelectorAll('.tbtn:not(:disabled)')];
+  btns().forEach((b,i)=>b.tabIndex=i?-1:0);
+  bar.addEventListener('keydown',e=>{
+    const list=btns(),i=list.indexOf(document.activeElement);if(i<0)return;
+    const j={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:list.length-1}[e.key];if(j===undefined)return;
+    e.preventDefault();const n=list[(j+list.length)%list.length];list.forEach(b=>b.tabIndex=-1);n.tabIndex=0;n.focus();
+  });
+  // pulsar un botón no debe robar la selección del editor
+  bar.addEventListener('mousedown',e=>{if(e.target.closest('.tbtn'))e.preventDefault()});
+});
+const press=(sel,on)=>document.querySelectorAll(sel).forEach(b=>b.setAttribute('aria-pressed',on));
 
-/* ===== Comunicados: barra de formato que escribe las marcas que el parser ya entiende ===== */
+/* --- Comunicados: la barra escribe las marcas que el parser ya entiende (*negrita*, -, 1., >, >>) --- */
 const PREFIX_RE=/^(>>\s+|>\s+|[-–—•◦▪‣▸►]\s*|\d+\.\s*)/;
-function insert(ta,text,a,b){ta.focus();ta.setSelectionRange(a,b);if(!document.execCommand('insertText',false,text))ta.setRangeText(text,a,b,'end')} // execCommand conserva Ctrl+Z
+const ta=byId('bodyInput');
+function insert(text,a,b){ta.focus();ta.setSelectionRange(a,b);if(!document.execCommand('insertText',false,text))ta.setRangeText(text,a,b,'end')} // execCommand conserva Ctrl+Z
+function lineAt(v,a,b=a){const ls=v.lastIndexOf('\n',a-1)+1,le=(i=>i<0?v.length:i)(v.indexOf('\n',b>a&&v[b-1]==='\n'?b-1:b));return{ls,le}}
 function mdApply(kind){
-  const ta=byId('bodyInput'),v=ta.value;let a=ta.selectionStart,b=ta.selectionEnd;
+  const v=ta.value,a=ta.selectionStart,b=ta.selectionEnd;
   if(kind==='bold'){
-    if(a===b){insert(ta,'**',a,b);ta.setSelectionRange(a+1,a+1)}
-    else{
+    const {ls,le}=lineAt(v,a),line=v.slice(ls,le),pos=a-ls;
+    if(a===b){
+      // dentro de una negrita: se quita; si no, se abre un par y el cursor queda en medio
+      const o=line.lastIndexOf('*',pos-1),c=line.indexOf('*',pos);
+      if(o>=0&&c>=0&&(line.slice(0,o).split('*').length-1)%2===0){insert(line.slice(o+1,c),ls+o,ls+c+1);ta.setSelectionRange(a-1,a-1)}
+      else{insert('**',a,b);ta.setSelectionRange(a+1,a+1)}
+    }else{
       const sel=v.slice(a,b),whole=/^\*[^*\n]+\*$/.test(sel);
       // por línea: el parser no une negritas entre bloques; el prefijo de lista queda fuera de los asteriscos
       const out=whole?sel.slice(1,-1):sel.split('\n').map(l=>{const m=l.match(PREFIX_RE),pre=m?m[0]:'',t=l.slice(pre.length),core=t.trim();
         if(!core)return l;const i=t.indexOf(core);return pre+t.slice(0,i)+'*'+core.replace(/\*/g,'')+'*'+t.slice(i+core.length)}).join('\n');
-      insert(ta,out,a,b);ta.setSelectionRange(a,a+out.length);
+      insert(out,a,b);ta.setSelectionRange(a,a+out.length);
     }
   }else{
-    const ls=v.lastIndexOf('\n',a-1)+1,le=(i=>i<0?v.length:i)(v.indexOf('\n',b>a&&v[b-1]==='\n'?b-1:b));
+    const {ls,le}=lineAt(v,a,b);
     const lines=v.slice(ls,le).split('\n'),mark={bullet:'- ',number:'1. ',indent:'> ',indent2:'>> '}[kind];
-    const is=l=>kind==='number'?/^\d+\.\s*/.test(l):kind==='bullet'?/^[-–—•◦▪‣▸►]\s*/.test(l)&&!/^>/.test(l):kind==='indent'?/^>\s+/.test(l):/^>>\s+/.test(l);
-    const filled=lines.filter(l=>l.trim()),off=filled.length&&filled.every(is); // ya tenían esa marca: se quita
+    const off=lines.filter(l=>l.trim()).every(l=>lineKind(l)===kind)&&lines.some(l=>l.trim()); // ya tenían esa marca: se quita
     let n=0;const out=lines.map(l=>{if(!l.trim())return l;const t=l.replace(PREFIX_RE,'');return off?t:(kind==='number'?`${++n}. `:mark)+t}).join('\n');
-    insert(ta,out,ls,le);ta.setSelectionRange(ls,ls+out.length);
+    insert(out,ls,le);ta.setSelectionRange(ls,ls+out.length);
   }
-  fire(ta);
+  fire(ta);comState();
 }
-document.querySelectorAll('[data-md]').forEach(b=>{
-  b.addEventListener('mousedown',e=>e.preventDefault()); // no robar la selección del cuerpo
-  b.addEventListener('click',()=>mdApply(b.dataset.md));
-});
+const lineKind=l=>/^>>\s/.test(l)?'indent2':/^>\s/.test(l)?'indent':/^\d+\.\s*/.test(l)?'number':/^[-–—•◦▪‣▸►]/.test(l)?'bullet':null;
+// Estado activo según la línea del cursor (y si el cursor está dentro de un *par*)
+function comState(){
+  const v=ta.value,a=ta.selectionStart,{ls,le}=lineAt(v,a),line=v.slice(ls,le),pos=a-ls,kind=lineKind(line);
+  const before=line.slice(0,pos),sel=v.slice(a,ta.selectionEnd);
+  const bold=/^\*[^*\n]+\*$/.test(sel)||((before.split('*').length-1)%2===1&&line.slice(pos).includes('*'));
+  document.querySelectorAll('[data-for=comunicados] [data-md]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.md==='bold'?bold:b.dataset.md===kind));
+}
+document.querySelectorAll('[data-md]').forEach(b=>b.addEventListener('click',()=>mdApply(b.dataset.md)));
+['keyup','mouseup','input','focus','select'].forEach(t=>ta.addEventListener(t,comState));
+ta.addEventListener('keydown',e=>{if(isBold(e)){e.preventDefault();mdApply('bold')}});
+document.querySelectorAll('[data-for=comunicados] [data-hist]').forEach(b=>b.addEventListener('click',()=>{ta.focus();document.execCommand(b.dataset.hist);comState()}));
 
-/* ===== Condolencias: la jerarquía de la selección se refleja en el inspector ===== */
-document.querySelectorAll('[data-style]').forEach(b=>b.addEventListener('mousedown',e=>e.preventDefault()));
-document.addEventListener('selectionchange',()=>{
-  const s=getSelection(),ed=byId('editor');if(!s.rangeCount||!ed.contains(s.anchorNode))return;
-  let el=s.anchorNode.nodeType===1?s.anchorNode:s.anchorNode.parentElement,st='regular';
-  for(;el&&el!==ed;el=el.parentElement)if(el.classList&&['black','bold','regular'].some(c=>el.classList.contains(c)&&(st=c)))break;
-  document.querySelectorAll('.styleRow').forEach(r=>r.classList.toggle('on',r.dataset.style===st));
-  byId('conSelHead').textContent=s.isCollapsed?'Texto en el cursor':'Texto seleccionado';
+/* --- Condolencias: historial propio, porque la jerarquía se aplica fuera de la pila nativa del navegador --- */
+const ed=byId('editor'),hist={stack:[ed.innerHTML],i:0,timer:0,restoring:false};
+function snap(){
+  clearTimeout(hist.timer);const h=ed.innerHTML;if(hist.stack[hist.i]===h)return;
+  hist.stack.length=hist.i+1;hist.stack.push(h);if(hist.stack.length>200)hist.stack.shift();hist.i=hist.stack.length-1;histState();
+}
+function step(d){
+  snap();const j=hist.i+d;if(j<0||j>=hist.stack.length)return;
+  hist.i=j;hist.restoring=true;ed.innerHTML=hist.stack[j];fire(ed);hist.restoring=false;
+  const r=document.createRange();r.selectNodeContents(ed);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r);
+  histState();conState();
+}
+function histState(){
+  const bar=document.querySelector('[data-for=condolencias]');
+  bar.querySelector('[data-hist=undo]').disabled=hist.i<=0&&ed.innerHTML===hist.stack[0];
+  bar.querySelector('[data-hist=redo]').disabled=hist.i>=hist.stack.length-1;
+}
+ed.addEventListener('input',()=>{if(hist.restoring)return;clearTimeout(hist.timer);hist.timer=setTimeout(snap,400);histState()});
+const conBar=document.querySelector('[data-for=condolencias]');
+conBar.addEventListener('click',e=>{if(e.target.closest('[data-style]'))snap()},true); // antes de aplicar: guarda lo escrito
+conBar.addEventListener('click',e=>{if(e.target.closest('[data-style]')){snap();conState()}});
+conBar.querySelectorAll('[data-hist]').forEach(b=>b.addEventListener('click',()=>step(b.dataset.hist==='undo'?-1:1)));
+ed.addEventListener('keydown',e=>{
+  if(isUndo(e)){e.preventDefault();step(-1)}else if(isRedo(e)){e.preventDefault();step(1)}
+  else if(isBold(e)){e.preventDefault();conBar.querySelector('[data-style=bold]').click()}
 });
+ed.addEventListener('beforeinput',e=>{if(e.inputType==='historyUndo'){e.preventDefault();step(-1)}else if(e.inputType==='historyRedo'){e.preventDefault();step(1)}});
+// Estado activo: la jerarquía del texto seleccionado (ninguna si la selección mezcla varias)
+const styleOf=n=>{for(let el=n.nodeType===1?n:n.parentElement;el&&el!==ed;el=el.parentElement)for(const c of['black','bold','regular'])if(el.classList.contains(c))return c;return'regular'};
+function conState(){
+  const s=getSelection();if(!s.rangeCount||!ed.contains(s.anchorNode))return;
+  const r=s.getRangeAt(0),found=new Set();
+  if(s.isCollapsed)found.add(styleOf(s.anchorNode));
+  else{const w=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT);while(w.nextNode())if(w.currentNode.nodeValue.trim()&&r.intersectsNode(w.currentNode))found.add(styleOf(w.currentNode))}
+  const one=found.size===1?[...found][0]:null;
+  conBar.querySelectorAll('[data-style]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.style===one));
+}
+document.addEventListener('selectionchange',conState);
+histState();
+
+/* ===== Fecha común: hoy por defecto, calendario, «Hoy»; la misma fecha en los dos documentos durante la sesión ===== */
+const F=DaedalusFecha;
+let fecha=F.today(),fechaManual=false;
+const DATE_INPUTS=['dateInput','conDateInput'];
+document.querySelectorAll('.dateField').forEach(el=>{
+  el.innerHTML=`<label class="dateBtn"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg><span class="dateText"></span>`+
+    `<input type="date" class="datePick" aria-label="Fecha del documento"></label><button type="button" class="btn quiet sm dateToday" hidden>Hoy</button>`;
+  const pick=el.querySelector('.datePick');
+  pick.addEventListener('click',()=>{try{pick.showPicker()}catch(err){}});
+  pick.addEventListener('change',()=>{const f=F.parseISO(pick.value);if(f)setFecha(f,true);else paintFecha()}); // vaciado: se conserva la fecha
+  el.querySelector('.dateToday').addEventListener('click',()=>setFecha(F.today(),false));
+});
+function paintFecha(){
+  const isToday=F.same(fecha,F.today());
+  document.querySelectorAll('.dateField').forEach(el=>{
+    el.querySelector('.dateText').textContent=F.format(fecha);el.querySelector('.datePick').value=F.toISO(fecha);
+    el.querySelector('.dateToday').hidden=isToday;
+  });
+}
+function setFecha(f,manual){
+  fecha=f;fechaManual=manual;paintFecha();
+  for(const id of DATE_INPUTS){const i=byId(id);i.value=F.format(f);fire(i)} // vista previa y exportación al instante
+}
+// Si la sesión cruza la medianoche y no se eligió otra fecha, se sigue la de hoy
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!fechaManual&&!F.same(fecha,F.today()))setFecha(F.today(),false)});
+setFecha(fecha,false);
+// Comunicados carga su ejemplo al iniciar (también la fecha): se aplica la fecha común cuando el motor está listo
+const waitCom=setInterval(()=>{if(typeof ACTIVE_TEMPLATE!=='undefined'&&ACTIVE_TEMPLATE){
+  clearInterval(waitCom);setFecha(fecha,fechaManual);
+  byId('templateRow').hidden=byId('templateSelect').options.length<2; // un desplegable sin elección es ruido
+  const st=byId('startupStatus');if(st.textContent==='Listo')st.textContent=''; // el estado solo habla cuando algo ocurre
+}},50);
 
 /* ===== Detección del tipo de contenido al pegar: solo sugiere; nunca cambia de producto sola ===== */
 function detect(t){
@@ -139,7 +224,7 @@ function detect(t){
 const EDITORS={
   titulares:{el:()=>byId('pasteBox'),get:e=>e.value,put:(e,t)=>{e.value=t;fire(e)}},
   comunicados:{el:()=>byId('bodyInput'),get:e=>e.value,put:(e,t)=>{e.value=t;fire(e)}},
-  condolencias:{el:()=>byId('editor'),get:e=>e.innerText,put:(e,t)=>{e.innerHTML=`<div data-block="1"><span class="regular">${esc(t)}</span></div>`;fire(e)}}
+  condolencias:{el:()=>byId('editor'),get:e=>e.innerText,put:(e,t)=>{snap();e.innerHTML=`<div data-block="1"><span class="regular">${esc(t)}</span></div>`;fire(e);snap()}}
 };
 function suggest(from,to,text){
   const box=EDITORS[from].el().closest('.editorSec').querySelector('.detectNotes');

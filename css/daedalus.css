@@ -368,10 +368,20 @@ textarea:focus-visible,input[type=search]:focus-visible{outline:none} /* el bord
   .prodSwitch button{height:36px;padding:0 6px}
 }
 
-/* Cada producto tiene sus tres columnas; solo se muestran las del producto activo (los demás conservan su borrador) */
+/* Solo se muestran las columnas del producto activo (los demás conservan su borrador) */
 #app:not([data-product=titulares]) [data-prod=titulares],
 #app:not([data-product=comunicados]) [data-prod=comunicados],
 #app:not([data-product=condolencias]) [data-prod=condolencias]{display:none!important}
+
+/* Distribución por producto: Titulares tiene propiedades que ajustar (3 columnas); los documentos no (2 columnas) */
+.titulares{--colD:clamp(380px,32vw,500px)}
+@media (min-width:900px){
+  #app[data-product=comunicados],#app[data-product=condolencias]{grid-template-columns:var(--colD) minmax(0,1fr)!important;grid-template-areas:"content preview"!important}
+  .titulares.textWide{--colD:min(760px,56vw)}
+}
+@media (min-width:900px) and (max-width:1279px){.titulares{--colD:clamp(340px,38vw,420px)}}
+/* Móvil: los documentos tienen dos pantallas (Contenido · Pieza) */
+#app:not([data-product=titulares]) .panelNav [data-panel=compose]{display:none}
 
 /* Campos de una línea, desplegables y editor enriquecido con el aspecto de los campos de Titulares */
 .field{height:var(--h-btn);min-width:0;padding:0 10px;background:var(--raised);border:1px solid transparent;border-radius:var(--r-md);color:var(--text);font:inherit;font-size:var(--fs-md);transition:border-color var(--t) var(--ease),background-color var(--t) var(--ease)}
@@ -386,20 +396,41 @@ select.field option{background:var(--raised);color:var(--text)}
 .richBox .bold{font-weight:700}
 .richBox .black{font-weight:900;font-size:1.25em}
 
-/* Barra de formato (Comunicados) y de jerarquía (Condolencias) */
-.toolbar{display:flex;gap:2px;padding:2px;margin-bottom:var(--s2);background:var(--bg);border:1px solid var(--line);border-radius:var(--r-md);overflow-x:auto;scrollbar-width:none}
-.toolbar button{flex:none;display:inline-flex;align-items:center;gap:5px;height:28px;min-width:32px;padding:0 8px;border:0;border-radius:var(--r-sm);background:transparent;color:var(--text-2);font-size:var(--fs-sm);white-space:nowrap;transition:background-color var(--t) var(--ease),color var(--t) var(--ease)}
-.toolbar button:hover{background:var(--raised);color:var(--text)}
-.toolbar .sep{flex:none;width:1px;margin:4px 2px;background:var(--line-2)}
-@media (max-width:1279px) and (min-width:900px){.toolbar button{padding:0 5px;gap:3px}}
+/* Barra de formato: grupos con fondo propio, botones de 36 px (44 px táctiles), estado activo invertido como las palabras de corte de Titulares */
+.fmtBar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:var(--s2)}
+.fmtGroup{display:inline-flex;gap:2px;padding:2px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-md)}
+.fmtGroup.history{margin-left:auto}
+.tbtn{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:36px;padding:0 8px;border:0;border-radius:var(--r-sm);background:transparent;color:var(--text);transition:background-color var(--t) var(--ease),color var(--t) var(--ease)}
+.tbtn svg.i{width:18px;height:18px}
+.tbtn:hover{background:var(--raised-2)}
+.tbtn:active{transform:scale(.96)}
+.tbtn[aria-pressed=true]{background:var(--text);color:#111}
+.tbtn:disabled{opacity:.38;cursor:default;background:transparent;transform:none}
+.tbtn:focus-visible{outline:2px solid var(--focus);outline-offset:1px;z-index:1}
+.tstyle{padding:0 12px;font:500 var(--fs-md)/1 var(--font-brand)}
+.fmtGroup.styles{flex:1}
+.fmtGroup.styles .tstyle{flex:1}
+/* Información emergente: nombre y atajo; solo con puntero fino (en táctil, la etiqueta accesible basta) */
+@media (hover:hover){
+  [data-tip]:not([data-tip=""])::after{content:attr(data-tip);position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);z-index:20;padding:5px 8px;border-radius:var(--r-sm);background:#000;color:var(--text);box-shadow:0 4px 14px rgba(0,0,0,.45);font:500 var(--fs-xs)/1.2 var(--font-ui);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity var(--t) var(--ease)}
+  .history [data-tip]::after{left:auto;right:0;transform:none}
+  [data-tip]:hover::after,[data-tip]:focus-visible::after{opacity:1;transition-delay:350ms}
+}
 
-/* Inspector de documento */
-.prop{display:flex;justify-content:space-between;gap:var(--s2);padding:6px 0;border-bottom:1px solid var(--line);font-size:var(--fs-sm);color:var(--text-2)}
-.prop b{color:var(--text);font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
-.styleRow{display:flex;width:100%;align-items:baseline;justify-content:space-between;gap:var(--s2);margin-top:6px;padding:8px 10px;border:0;border-radius:var(--r-sm);background:var(--raised);color:var(--text);font-family:var(--font-brand);text-align:left;transition:background-color var(--t) var(--ease)}
-.styleRow:hover{background:var(--raised-2)}
-.styleRow.on{box-shadow:inset 0 0 0 1.5px var(--text)}
-.styleRow small{font-family:var(--font-ui);font-weight:400;font-size:var(--fs-xs);color:var(--text-3)}
+/* Fecha: muestra el formato institucional; el calendario nativo se abre sobre todo el campo */
+.dateField{display:flex;align-items:center;gap:6px;min-width:0}
+.dateBtn{position:relative;flex:1;min-width:0;display:flex;align-items:center;gap:var(--s2);height:var(--h-btn);padding:0 10px;background:var(--raised);border:1px solid transparent;border-radius:var(--r-md);cursor:pointer;transition:border-color var(--t) var(--ease)}
+.dateBtn:hover{border-color:var(--line)}
+.dateBtn:focus-within{outline:2px solid var(--focus);outline-offset:2px}
+.dateBtn svg{color:var(--text-2)}
+.dateText{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.datePick{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer;color-scheme:dark}
+.datePick::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;cursor:pointer}
+
+/* Pieza de documento: medida resultante junto al formato */
+.docSize{align-self:center;margin-left:var(--s3);font-size:var(--fs-sm);color:var(--text-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.formats.docFormats{width:180px}
+.seg button:disabled{opacity:.38;cursor:default}
 .status.error{color:var(--danger)}
 
 /* Lienzo de documento: alto variable, escalado para que nunca desborde; en 4:5 se centra sobre el azul institucional */
@@ -412,11 +443,16 @@ select.field option{background:var(--raised);color:var(--text)}
 .detectNotes{margin-top:var(--s2)}
 .detectNotes .note{align-items:center}
 
+@media (pointer:coarse){.tbtn{min-width:44px;height:44px}}
 @media (max-width:899px){
   .field{height:44px;font-size:16px}
   .titulares .editorSec .richBox{min-height:46dvh;font-size:16px}
-  .toolbar button{height:36px}
-  .styleRow{min-height:44px}
+  .tbtn{min-width:44px;height:44px}
+  .dateBtn{height:44px;font-size:16px}
+  .formats.docFormats{width:100%}
+  .previewBar{flex-wrap:wrap;row-gap:var(--s1)}
+  .docSize{order:2;flex-basis:100%;margin:0;text-align:center}
+  .exportGroup .btn:only-child{grid-column:1/-1}
 }
 
 /* ===== Comunicados: estilos del documento (copiados de css/styles.css 14.5.0, acotados a su lienzo) ===== */

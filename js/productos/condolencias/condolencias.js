@@ -1,5 +1,6 @@
 /* Daedalus 15 · Condolencias. Copia de js/condolencias.js 14.5.0 (f8b22dd) con los selectores aislados para convivir
-   con los otros productos: dateInput→conDateInput, artboard→conArtboard, botón con icono; el encaje de la vista lo hace el armazón.
+   con los otros productos: dateInput→conDateInput, artboard→conArtboard, botón con icono; el encaje de la vista,
+   la fecha y el historial (deshacer/rehacer, que incluye los cambios de jerarquía) los hace el armazón.
    La adaptación 4:5, el PNG, el ZIP y compartir vienen de js/export/social.js (antes duplicados).
    El layout (computeCondolenciasLayout) y el dibujo del documento no cambian. */
 (()=>{
@@ -465,7 +466,6 @@ async function exportPNG(){
 document.querySelectorAll("[data-style]").forEach(btn=>
   btn.addEventListener("click",()=>applyStyle(btn.dataset.style))
 );
-document.getElementById("undoBtn").addEventListener("click",()=>document.execCommand("undo"));
 editor.addEventListener("input",()=>{normalizeEditor();render();});
 dateInput.addEventListener("input",render);
 exportBtn.addEventListener("click",exportPNG);

@@ -4,6 +4,10 @@
 !/.gitignore
 !/harness.js
 !/harness_docs.js
+!/harness_ui.js
+!/capturas.js
+!/captura.html
+!/capturar.sh
 !/pruebas.html
 !/saveserver.py
 !/shot.html
