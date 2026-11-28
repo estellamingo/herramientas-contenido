@@ -183,3 +183,7 @@ Barra inferior: Contenido · Pieza · Composición en Titulares; Contenido · Pi
 - **Editor de Comunicados**: se mantiene el texto con marcas en lugar de un editor enriquecido. El texto es la fuente exacta del parser (lo que se ve en el editor es lo que se exporta), conserva el deshacer nativo, el teclado móvil y el pegado de WhatsApp sin riesgos, y la vista previa en vivo, al lado, muestra el resultado real. La barra marca el formato activo para que las marcas no haya que recordarlas. Un editor enriquecido queda como evolución futura si se valida su fidelidad con el banco de pruebas.
 - **Inspectores de documento eliminados**: no tenían herramientas; la información útil se movió a la barra de la pieza y al botón de exportar.
 - **Plantilla oculta** mientras exista una sola.
+
+## Estado
+
+Sistema definitivo de **Daedalus 15.0**, publicado el 28-11-2026 (etiqueta `v15.0.0`). Cualquier cambio de componente se registra aquí antes de implementarse y se valida con `_pruebas_composicion/pruebas.html` (204 OK con «Ambas»).

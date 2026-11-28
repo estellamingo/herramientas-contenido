@@ -15,7 +15,7 @@
     "Exportación común de los documentos (js/export/social.js): adaptación 4:5, ZIP y compartir sin código duplicado",
     "Detección del tipo de contenido al pegar: sugerencia que no bloquea («Cambiar» / «Ignorar»), nunca automática",
     "Titulares sin cambios de lógica; biblioteca con las 38 marcas",
-    "titulares.html, comunicado.html y condolencias.html se mantienen como respaldo durante la transición",
+    "titulares.html, comunicado.html y condolencias.html abren el producto en la nueva aplicación; las páginas 14.5.0 se conservan como respaldo (*-14.5.0.html)",
     "Rediseño de la interfaz (DESIGN.md): distribución por producto; Comunicados y Condolencias a dos columnas, sin inspector",
     "Comunicados: barra de formato con iconos, estado activo, Ctrl+B, deshacer y rehacer; escribe las marcas del parser",
     "Condolencias: una sola barra Regular · Bold · Black con estado de la selección e historial propio (deshacer/rehacer)",

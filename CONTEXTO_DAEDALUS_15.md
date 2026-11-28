@@ -1,6 +1,6 @@
 # Daedalus 15.0 — Documento de transferencia
 
-> **Para una nueva sesión de Claude Code:** lee este documento completo antes de tocar código. Es autosuficiente: no dependas del historial de conversaciones anteriores. Estado a **27 de noviembre de 2026**. Objetivo: versión funcional unificada para el **lunes 30 de noviembre de 2026**.
+> **Para una nueva sesión de Claude Code:** lee este documento completo antes de tocar código. Es autosuficiente: no dependas del historial de conversaciones anteriores. Estado a **28 de noviembre de 2026**: **Daedalus 15.0 publicado en producción** (https://estellamingo.github.io/herramientas-contenido/, etiqueta `v15.0.0`). Desarrollo cerrado; `main` y `dev/daedalus-15` apuntan al mismo commit.
 
 ---
 
@@ -8,11 +8,11 @@
 
 Daedalus es una suite web interna de la **Fiscalía General del Estado (FGE, Ecuador)** para producir piezas gráficas institucionales sin depender de diseño. Tiene tres productos:
 
-| Producto | Qué produce | Página actual |
+| Producto | Qué produce | Página 14.5.0 (respaldo) |
 |---|---|---|
-| **Titulares** | Piezas para redes sociales (1:1, 4:5, 9:16) a partir de los mensajes de WhatsApp del redactor, con fotografía y provincia o marca del caso | `titulares.html` |
-| **Comunicados** | Comunicado institucional (imagen para correo) con alto adaptable al texto, más adaptación 4:5 | `comunicado.html` |
-| **Condolencias** | Imagen de condolencias con jerarquía tipográfica aplicada a mano, más adaptación 4:5 | `condolencias.html` |
+| **Titulares** | Piezas para redes sociales (1:1, 4:5, 9:16) a partir de los mensajes de WhatsApp del redactor, con fotografía y provincia o marca del caso | `titulares-14.5.0.html` |
+| **Comunicados** | Comunicado institucional (imagen para correo) con alto adaptable al texto, más adaptación 4:5 | `comunicado-14.5.0.html` |
+| **Condolencias** | Imagen de condolencias con jerarquía tipográfica aplicada a mano, más adaptación 4:5 | `condolencias-14.5.0.html` |
 
 Principios no negociables:
 - **Todo se procesa en el navegador.** Sin servidores, sin servicios externos, sin IA.
@@ -43,7 +43,7 @@ Principios no negociables:
 
 ## 3. Arquitectura actual (14.5.0)
 
-Sitio estático, sin compilación. Archivos principales:
+Sitio estático, sin compilación. Archivos principales **de 14.5.0** (en 15.0 la app es `index.html`, sección 9; las páginas antiguas se renombraron a `*-14.5.0.html` y sus nombres originales redirigen a `index.html?p=…`):
 
 ```
 index.html                 Portada con 3 tarjetas (Comunicados, Titulares, Condolencias) → se eliminará en 15.0
@@ -211,10 +211,12 @@ Reglas: los motores se reutilizan tal cual; solo se mueven y se aíslan sus sele
   - Comunicados: usa `js/core/*` y `js/app.js` sin cambios; exportador propio en `js/productos/comunicados/exporter.js` (mide el texto sin escala en la posición canónica 410,72 → salida idéntica a 14.5.0 a cualquier tamaño de ventana).
   - Condolencias: copia en `js/productos/condolencias/condolencias.js` con IDs aislados (`conDateInput`, `conArtboard`).
   - `js/export/social.js`: exportación común de documentos (4:5 azul, ZIP, compartir).
-  - Las páginas 14.5.0 (`titulares.html`, `comunicado.html`, `condolencias.html` y sus JS) siguen intactas como respaldo.
+  - Las páginas 14.5.0 siguen intactas como respaldo con otro nombre: `titulares-14.5.0.html`, `comunicado-14.5.0.html`, `condolencias-14.5.0.html` (y sus JS). `titulares.html`, `comunicado.html` y `condolencias.html` redirigen al producto en `index.html?p=…`, conservando parámetros y ancla.
 - ✅ **28-11-2026: rediseño de la interfaz** (auditoría en `_pruebas_composicion/unificacion/AUDITORIA_DISENO_15.md`, sistema en **`DESIGN.md`**): Comunicados y Condolencias a dos columnas sin inspector; barras de formato nuevas con estado activo e historial; fecha común (`js/shell/fecha.js`); medida y salidas junto al formato y en el botón de exportar. Titulares sin cambios (capturas idénticas píxel a píxel).
 - Capturas antes/después (contenido ficticio, solo locales): `bash _pruebas_composicion/capturar.sh <carpeta>` → `_pruebas_composicion/capturas/<carpeta>/`.
-- ⏳ Pendiente: tarea 8 en dispositivos reales (iOS Safari, Android Chrome); revisión visual del responsable; decidir si las páginas antiguas redirigen a `index.html?p=…`.
+- ✅ **28-11-2026: alineación por párrafo** (izquierda, centro, derecha, justificado) en Comunicados y Condolencias, reproducida en los PNG.
+- ✅ **28-11-2026: publicado en producción** tras la aprobación del responsable (sección 14): 204 OK, 38 marcas verificadas, enlaces antiguos redirigidos.
+- ⏳ Recomendado: prueba en dispositivos reales (iOS Safari, Android Chrome); solo se verificó con emulación móvil.
 
 Los prototipos **no componen en vivo**: muestran exportaciones reales de 14.5.0 como imágenes estáticas (`unificacion/img/`). La biblioteca del prototipo sí lee el `catalogo.json` real (38 marcas).
 
@@ -226,7 +228,7 @@ Los prototipos **no componen en vivo**: muestran exportaciones reales de 14.5.0 
 | `pruebas.html` | **Ejecutor de regresión en el navegador** (lector + 21 PNG, comparación píxel a píxel). Multiplataforma |
 | `harness.js` | Banco de pruebas: 7 casos gráficos ficticios y 20 pruebas del lector; `applyCase`, `shootAll`, `runParseTests` |
 | `referencias_14.5.0/` | 21 PNG de referencia generados con 14.5.0 (`f8b22dd`) y los casos ficticios |
-| `shot.html` | Envoltorio de capturas de `titulares.html` por parámetros (`?fmt=`, `&photo=1`, `&panel=`, `&w=&h=`) |
+| `shot.html` | Envoltorio de capturas de `titulares-14.5.0.html` por parámetros (`?fmt=`, `&photo=1`, `&panel=`, `&w=&h=`) |
 | `unificacion/` | Prototipos A/B/C (`a_conmutador.html`, `b_piezas.html`, `c_contenido.html`), `shared.css`, `shared.js`, `frame.html`, `img/`, `ANALISIS_UNIFICACION.md` |
 | `hojas/unificacion_{A,B,C}.png` | Hojas de presentación de las tres propuestas |
 | `shoot_unif.sh`, `hojas_unif.py` | Capturas y hojas de los prototipos (**solo macOS**: ruta de Chrome y fuente SFNS) |
@@ -250,7 +252,7 @@ Cada fase termina con pruebas en verde y un commit en `dev/daedalus-15`.
 6. **Adaptador de Titulares.** Extraer el script de `titulares.html` a módulo **sin cambiar la lógica**; mismos 41 resultados en `pruebas.html`.
 7. **Detección no invasiva** al pegar (aviso con «Cambiar»; nunca automático).
 8. **Móvil** (390 px, iOS/Android): Contenido · Pieza · Ajustes para los tres productos; teclado, zonas seguras, compartir.
-9. **Entrada única:** `index.html` pasa a ser la app; `titulares.html`, `comunicado.html` y `condolencias.html` se mantienen publicadas como respaldo durante la transición (o redirigen a `index.html?p=…` cuando se apruebe).
+9. ✅ **Entrada única:** `index.html` es la app; los nombres antiguos redirigen a `index.html?p=…` y las páginas 14.5.0 quedan como `*-14.5.0.html`.
 10. **Versión:** `version.json` → `15.0.0` con su lista de cambios; subir los `?v=` de todo lo modificado.
 
 ---
@@ -287,7 +289,7 @@ py _pruebas_composicion\saveserver.py . _pruebas_composicion 8811
 ```
 
 (Si `py` no existe, usa `python` en su lugar.) Abre:
-- Producción local: `http://127.0.0.1:8811/` · `http://127.0.0.1:8811/titulares.html`
+- App local: `http://127.0.0.1:8811/` (`?p=titulares|comunicados|condolencias`) · 14.5.0: `http://127.0.0.1:8811/titulares-14.5.0.html`
 - Prototipos: `http://127.0.0.1:8811/_pruebas_composicion/unificacion/a_conmutador.html` (también `b_piezas.html`, `c_contenido.html`)
 - Pruebas: `http://127.0.0.1:8811/_pruebas_composicion/pruebas.html`
 
@@ -319,7 +321,7 @@ Notas:
 
 ## 14. Publicación y reversión
 
-**Nada se publica sin autorización explícita del responsable.** Cuando se autorice:
+**Nada se publica sin autorización explícita del responsable.** 15.0 se publicó el 28-11-2026 siguiendo estos pasos (punto de restauración `respaldo-antes-daedalus-15.0` = `f8b22dd`, versión publicada `v15.0.0`). Para futuras versiones:
 
 1. Pruebas en verde en `dev/daedalus-15`; `version.json` en `15.0.0`; `?v=` actualizados.
 2. Comprobar marcas: `catalogo.json` tiene 38 entradas (o más) y cada una tiene su PNG en `assets/marcas/`.

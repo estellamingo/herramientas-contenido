@@ -21,7 +21,7 @@ Todo se compara píxel a píxel con las referencias generadas con 14.5.0 (<code>
 // El antialiasing del texto cambia entre sistemas: cada plataforma tiene su línea base, generada con el mismo código 14.5.0 (f8b22dd).
 const Q=new URLSearchParams(location.search);
 const REF=Q.get('ref')||('referencias_14.5.0'+(/Windows/.test(navigator.userAgent)?'_win':'')), FMTS=['square','story','portrait'];
-const PAGES={legacy:{titulares:'../titulares.html',comunicados:'../comunicado.html',condolencias:'../condolencias.html'},
+const PAGES={legacy:{titulares:'../titulares-14.5.0.html',comunicados:'../comunicado-14.5.0.html',condolencias:'../condolencias-14.5.0.html'},
              app:{titulares:'../index.html?p=titulares',comunicados:'../index.html?p=comunicados',condolencias:'../index.html?p=condolencias'}};
 const out=document.getElementById('out'), f=document.getElementById('f');
 if(Q.get('target'))document.getElementById('target').value=Q.get('target');
@@ -71,7 +71,7 @@ document.getElementById('refdir').textContent=REF+' · densidad de pantalla '+de
 // Comunicados compone su texto en el DOM: sus PNG dependen de la densidad de pantalla con la que se generaron las referencias
 // (Windows: 1,25). Con otra densidad, la página 14.5.0 y la app fallan igual; compararlas entre sí sigue siendo válido.
 document.getElementById('run').onclick=()=>run(null);
-document.getElementById('gen').onclick=()=>confirm('¿Sobrescribir las referencias de Titulares en '+REF+' con titulares.html?')&&run('titulares');
-document.getElementById('genDocs').onclick=()=>confirm('¿Sobrescribir las referencias de Comunicados y Condolencias en '+REF+' con comunicado.html y condolencias.html?')&&run('docs');
+document.getElementById('gen').onclick=()=>confirm('¿Sobrescribir las referencias de Titulares en '+REF+' con titulares-14.5.0.html?')&&run('titulares');
+document.getElementById('genDocs').onclick=()=>confirm('¿Sobrescribir las referencias de Comunicados y Condolencias en '+REF+' con comunicado-14.5.0.html y condolencias-14.5.0.html?')&&run('docs');
 if(Q.get('auto')==='1')run(null);
 </script>
