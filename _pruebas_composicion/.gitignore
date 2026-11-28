@@ -3,12 +3,14 @@
 /*
 !/.gitignore
 !/harness.js
+!/harness_docs.js
 !/pruebas.html
 !/saveserver.py
 !/shot.html
 !/shoot_unif.sh
 !/hojas_unif.py
 !/referencias_14.5.0/
+!/referencias_14.5.0_win/
 !/prototipos/
 !/unificacion/
 /unificacion/*.png

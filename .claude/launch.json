@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "daedalus",
+      "runtimeExecutable": "py",
+      "runtimeArgs": ["_pruebas_composicion/saveserver.py", ".", "_pruebas_composicion", "8811"],
+      "port": 8811,
+      "url": "http://127.0.0.1:8811"
+    }
+  ]
+}
