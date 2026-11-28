@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
 <link rel="icon" href="./assets/icons/daedalus.svg">
 <link rel="stylesheet" href="./css/fonts.css?v=1500">
-<link rel="stylesheet" href="./css/daedalus.css?v=1510">
+<link rel="stylesheet" href="./css/daedalus.css?v=1520">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -250,10 +250,10 @@
         <div class="headActions"><button type="button" class="btn quiet sm expandDoc" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-expand"/></svg><span>Ampliar</span></button></div>
       </div>
       <div class="fmtBar" role="toolbar" aria-label="Jerarquía del texto seleccionado" aria-controls="editor" data-for="condolencias">
-        <div class="fmtGroup styles">
-          <button type="button" class="tbtn tstyle" data-style="regular" aria-pressed="false" data-tip="Montserrat Regular · 24 px"><span style="font-weight:400">Regular</span></button>
-          <button type="button" class="tbtn tstyle" data-style="bold" aria-pressed="false" data-tip="Montserrat Bold · 24 px · Ctrl+B"><span style="font-weight:700">Bold</span></button>
-          <button type="button" class="tbtn tstyle" data-style="black" aria-pressed="false" data-tip="Montserrat Black · 40 px · nombre"><span style="font-weight:900">Black</span></button>
+        <div class="fmtGroup">
+          <button type="button" class="tbtn tweight" data-style="regular" aria-pressed="false" aria-label="Regular" data-tip="Regular · Montserrat 24 px"><span aria-hidden="true" style="font-weight:400">A</span></button>
+          <button type="button" class="tbtn tweight" data-style="bold" aria-pressed="false" aria-label="Bold" data-tip="Bold · Montserrat 24 px · Ctrl+B"><span aria-hidden="true" style="font-weight:700">A</span></button>
+          <button type="button" class="tbtn tweight" data-style="black" aria-pressed="false" aria-label="Black" data-tip="Black · Montserrat 40 px · nombre"><span aria-hidden="true" class="wBlack">A</span></button>
         </div>
         <div class="fmtGroup history">
           <button type="button" class="tbtn" data-hist="undo" aria-label="Deshacer" data-tip="Deshacer · Ctrl+Z"><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg></button>
@@ -304,7 +304,7 @@
 <script src="./js/productos/condolencias/condolencias.js?v=1510"></script>
 <!-- Armazón: conmutador, formatos de documento, barras de formato, detección -->
 <script src="./js/shell/fecha.js?v=1510"></script>
-<script src="./js/shell/shell.js?v=1510"></script>
+<script src="./js/shell/shell.js?v=1520"></script>
 <script>
 // Service Worker desactivado a propósito: se desregistra para evitar cachés antiguas.
 if ('serviceWorker' in navigator) {

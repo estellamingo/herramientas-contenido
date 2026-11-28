@@ -81,7 +81,8 @@ new ResizeObserver(refresh).observe(byId('conStage'));
 new MutationObserver(refresh).observe(app,{attributes:true,attributeFilter:['data-panel','data-product','class']});
 new MutationObserver(()=>fit('comunicados')).observe(byId('artboard'),{attributes:true,attributeFilter:['style']});
 
-/* ===== Barras de formato: una sola por producto, con estado activo, teclado y tamaño táctil ===== */
+/* ===== Barra de formato (componente común .fmtBar): mismo aspecto y comportamiento en Comunicados y Condolencias;
+   cada producto aporta solo sus herramientas (marcas del parser / pesos de la plantilla) y su historial ===== */
 // role=toolbar: una sola parada de tabulación; las flechas recorren los botones
 document.querySelectorAll('.fmtBar').forEach(bar=>{
   const btns=()=>[...bar.querySelectorAll('.tbtn:not(:disabled)')];
@@ -158,7 +159,15 @@ function histState(){
 }
 ed.addEventListener('input',()=>{if(hist.restoring)return;clearTimeout(hist.timer);hist.timer=setTimeout(snap,400);histState()});
 const conBar=document.querySelector('[data-for=condolencias]');
-conBar.addEventListener('click',e=>{if(e.target.closest('[data-style]'))snap()},true); // antes de aplicar: guarda lo escrito
+// La selección no se pierde al pulsar: se recuerda la última del editor y se repone si un toque (táctil) la movió
+let lastRange=null;
+document.addEventListener('selectionchange',()=>{const sl=getSelection();if(sl.rangeCount&&ed.contains(sl.anchorNode)&&ed.contains(sl.focusNode))lastRange=sl.getRangeAt(0).cloneRange()});
+conBar.addEventListener('click',e=>{
+  if(!e.target.closest('[data-style]'))return;
+  const sl=getSelection();
+  if(lastRange&&!(sl.rangeCount&&!sl.isCollapsed&&ed.contains(sl.anchorNode))){sl.removeAllRanges();sl.addRange(lastRange)}
+  snap(); // antes de aplicar: guarda lo escrito
+},true);
 conBar.addEventListener('click',e=>{if(e.target.closest('[data-style]')){snap();conState()}});
 conBar.querySelectorAll('[data-hist]').forEach(b=>b.addEventListener('click',()=>step(b.dataset.hist==='undo'?-1:1)));
 ed.addEventListener('keydown',e=>{

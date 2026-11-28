@@ -92,6 +92,25 @@ window.runUiTests=async function(){
   ed.dispatchEvent(new KeyboardEvent('keydown',{key:'z',ctrlKey:true,bubbles:true,cancelable:true}));await wait(80);
   t('D11 Ctrl+Z usa el mismo historial',![...ed.querySelectorAll('span.bold')].some(s=>s.textContent==='Texto'),ed.innerHTML);
 
+  /* --- Barra común: mismo componente en los dos productos --- */
+  const conBtns=$a('[data-for=condolencias] .tbtn'),box=b=>b.getBoundingClientRect();
+  const conH=conBtns.map(b=>Math.round(box(b).height)),conW=$a('[data-for=condolencias] [data-style]').map(b=>Math.round(box(b).width));
+  DaedalusShell.setProduct('comunicados');await wait(80);
+  const comBold=$q('[data-for=comunicados] [data-md=bold]'),comH=Math.round(box(comBold).height),comW=Math.round(box(comBold).width);
+  DaedalusShell.setProduct('condolencias');await wait(80);
+  t('U1 mismas dimensiones de botón en las dos barras',conH.every(h=>h===comH)&&conW.every(w=>w===comW),JSON.stringify({conH,conW,comH,comW}));
+  t('U2 pesos compactos con etiqueta accesible y peso tipográfico propio',['regular','bold','black'].every((k,i)=>{const b=sty(k);return b.getAttribute('aria-label')&&b.dataset.tip&&getComputedStyle(b.querySelector('span')).fontWeight==String([400,700,900][i])&&(k!=='black'||getComputedStyle(b.querySelector('span')).fontFamily.includes('Condolencias Black'))}));
+  t('U3 sin herramientas ajenas a la plantilla (solo 3 pesos + historial)',conBtns.length===5,conBtns.length);
+  ed.innerHTML='<div data-block="1"><span class="regular">Uno dos tres cuatro</span></div>';fire(ed);await wait(450);
+  sel(ed.querySelector('span').firstChild,4,7);sty('black').click();await wait(80);
+  const s1=getSelection();
+  t('U4 tras pulsar, la selección sigue en el editor con el mismo texto',s1.rangeCount&&ed.contains(s1.anchorNode)&&s1.toString()==='dos',JSON.stringify(s1.toString()));
+  t('U5 el estado activo indica el peso aplicado',sty('black').getAttribute('aria-pressed')==='true');
+  {const w=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())&&!n.nodeValue.includes('tres'));const k=n.nodeValue.indexOf('tres');sel(n,k,k+6)}await wait(30);
+  const r=document.createRange();r.selectNodeContents(document.querySelector('.dockLabel'));getSelection().removeAllRanges();getSelection().addRange(r); // un toque movió la selección
+  sty('bold').click();await wait(80);
+  t('U6 si un toque mueve la selección, se aplica a la última selección del editor',[...ed.querySelectorAll('span.bold')].some(x=>x.textContent==='tres c'),ed.innerHTML);
+
   /* --- Distribución --- */
   t('L1 los documentos no tienen inspector',!document.querySelector('[data-prod=comunicados].col-compose,[data-prod=condolencias].col-compose'));
   const cols=getComputedStyle(document.getElementById('app')).gridTemplateColumns.split(' ').length;

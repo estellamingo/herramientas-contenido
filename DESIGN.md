@@ -103,14 +103,35 @@ Marca a la izquierda, **conmutador de producto** centrado (segmentado), versión
 ### Segmentados (`.seg`)
 Conmutador, formatos de la pieza, Provincia/Marca, navegación. Fondo `canvas`, activo en `raised-2`. Un formato no disponible se desactiva y explica por qué al pasar el puntero (p. ej., 4:5 en documentos de 1350 px o más).
 
-### Barra de formato (`.fmtBar`)
-Una por editor. Grupos con fondo propio (`canvas` + filete) separados por 6 px; el historial (deshacer/rehacer) va a la derecha.
-- Botones `.tbtn` de 36 px (44 px táctiles), icono de 18 px en `ink` (no en gris: deben leerse como botones).
-- Estado activo con `aria-pressed="true"` → inversión. Comunicados marca el formato de la línea del cursor y la negrita si el cursor está dentro de un par; Condolencias, la jerarquía de la selección (ninguna si mezcla varias).
-- `role="toolbar"`: una parada de tabulación, flechas para recorrer, etiqueta accesible en cada botón.
-- Información emergente (`data-tip`) con nombre y atajo, tras 350 ms, solo con puntero fino.
-- Atajos: Ctrl/⌘+B negrita, Ctrl/⌘+Z deshacer, Ctrl/⌘+Y o ⇧Ctrl/⌘+Z rehacer.
-- Comunicados escribe las marcas que entiende el parser (`*negrita*`, `- `, `1. `, `> `, `>> `); volver a pulsar las quita. Condolencias aplica Regular/Bold/Black con su propio historial (la pila nativa del navegador no ve esos cambios).
+### Barra de formato (`.fmtBar`) · componente común
+Un único componente para todos los editores de Daedalus. Cada producto aporta **solo sus herramientas**; el aspecto y el comportamiento son los mismos. Referencia: la barra de Comunicados.
+
+**Anatomía.** Grupos (`.fmtGroup`) con fondo `canvas` y filete, separados por 6 px; dentro, botones de herramienta (`.tbtn`). El grupo de historial (deshacer · rehacer) va siempre el último, alineado a la derecha.
+
+| Producto | Grupos de herramientas | Historial |
+|---|---|---|
+| Comunicados | Negrita · Viñetas, Lista numerada · Sangría, Doble sangría | Deshacer · Rehacer (pila nativa del texto) |
+| Condolencias | Regular · Bold · Black | Deshacer · Rehacer (historial propio: la pila nativa no ve los cambios de jerarquía) |
+
+Solo entran herramientas que la plantilla del producto sabe componer. Condolencias no tiene cursiva, listas, alineaciones ni colores porque su motor no los compone.
+
+**Botón de herramienta (`.tbtn`).**
+- 36 × 36 px; 44 × 44 px con puntero táctil o en móvil. Radio 6 px.
+- Contenido de 18 px en `ink` (nunca gris: debe leerse como botón): icono SVG de trazo 1,75, o la muestra tipográfica (`.tweight`).
+- Hover `raised-2`; pulsado `scale(.96)`; desactivado al 38 %; foco con anillo `focus`.
+- **Activo**: `aria-pressed="true"` → inversión (`ink` de fondo, `#111` de contenido), el mismo lenguaje que el resto de selecciones.
+- Etiqueta accesible (`aria-label`) e información emergente (`data-tip`: «Nombre · detalle · atajo»), que aparece a los 350 ms y solo con puntero fino.
+
+**Muestras de peso (`.tweight`, Condolencias).** La misma «A» en Montserrat Regular, Bold y Black, en la fuente que usa la pieza. En la plantilla, el Black es más grande que el resto (40 px frente a 24 px), así que su «A» también lo es (22 px frente a 18 px): así se distingue del Bold de un vistazo.
+
+**Comportamiento común.**
+- `role="toolbar"`: una parada de tabulación; las flechas, Inicio y Fin recorren los botones.
+- Pulsar no roba la selección (se evita el `mousedown`). En táctil, si un toque la mueve, se repone la última selección del editor antes de aplicar.
+- Estado activo en vivo: Comunicados, el formato de la línea del cursor y la negrita si el cursor está dentro de un par; Condolencias, el peso de la selección, o ninguno si mezcla varios.
+- Atajos: Ctrl/⌘+B (negrita / Bold), Ctrl/⌘+Z deshacer, Ctrl/⌘+Y o ⇧Ctrl/⌘+Z rehacer.
+- Comunicados escribe las marcas del parser (`*negrita*`, `- `, `1. `, `> `, `>> `), y volver a pulsar las quita. Condolencias aplica las clases `regular`, `bold` y `black` que lee su motor.
+
+**Para añadir una barra nueva:** el marcado es `<div class="fmtBar" role="toolbar" data-for="<producto>">` con sus `.fmtGroup` y un grupo `.history` al final. El teclado, la conservación de la selección y la información emergente los aporta `js/shell/shell.js`.
 
 ### Campos
 `.field` (una línea), `textarea.pasteBox`, `.richBox` (editable). Fondo `raised`, borde transparente; hover con filete; foco con borde claro. 16 px en móvil.

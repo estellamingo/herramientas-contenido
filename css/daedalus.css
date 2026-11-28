@@ -407,9 +407,10 @@ select.field option{background:var(--raised);color:var(--text)}
 .tbtn[aria-pressed=true]{background:var(--text);color:#111}
 .tbtn:disabled{opacity:.38;cursor:default;background:transparent;transform:none}
 .tbtn:focus-visible{outline:2px solid var(--focus);outline-offset:1px;z-index:1}
-.tstyle{padding:0 12px;font:500 var(--fs-md)/1 var(--font-brand)}
-.fmtGroup.styles{flex:1}
-.fmtGroup.styles .tstyle{flex:1}
+/* Pesos de Condolencias: la misma «A» en Regular, Bold y Black dentro de botones de herramienta */
+.tweight{font:400 18px/1 var(--font-brand)}
+/* Black: la misma fuente que la pieza y más grande, como en la plantilla (40 px frente a 24 px) */
+.tweight .wBlack{font:900 22px/1 'Montserrat Condolencias Black',var(--font-brand)}
 /* Información emergente: nombre y atajo; solo con puntero fino (en táctil, la etiqueta accesible basta) */
 @media (hover:hover){
   [data-tip]:not([data-tip=""])::after{content:attr(data-tip);position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);z-index:20;padding:5px 8px;border-radius:var(--r-sm);background:#000;color:var(--text);box-shadow:0 4px 14px rgba(0,0,0,.45);font:500 var(--fs-xs)/1.2 var(--font-ui);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity var(--t) var(--ease)}
