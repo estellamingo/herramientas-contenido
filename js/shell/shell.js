@@ -99,6 +99,8 @@ const press=(sel,on)=>document.querySelectorAll(sel).forEach(b=>b.setAttribute('
 
 /* --- Comunicados: la barra escribe las marcas que el parser ya entiende (*negrita*, -, 1., >, >>) --- */
 const PREFIX_RE=/^(>>\s+|>\s+|[-–—•◦▪‣▸►]\s*|\d+\.\s*)/;
+const ALIGN_RE=/^[ \t]*\[(izquierda|centro|derecha|justificado)\][ \t]*/i; // la marca de alineación va antes de la de lista
+const alignPart=l=>(l.match(ALIGN_RE)||[''])[0];
 const ta=byId('bodyInput');
 function insert(text,a,b){ta.focus();ta.setSelectionRange(a,b);if(!document.execCommand('insertText',false,text))ta.setRangeText(text,a,b,'end')} // execCommand conserva Ctrl+Z
 function lineAt(v,a,b=a){const ls=v.lastIndexOf('\n',a-1)+1,le=(i=>i<0?v.length:i)(v.indexOf('\n',b>a&&v[b-1]==='\n'?b-1:b));return{ls,le}}
@@ -114,7 +116,7 @@ function mdApply(kind){
     }else{
       const sel=v.slice(a,b),whole=/^\*[^*\n]+\*$/.test(sel);
       // por línea: el parser no une negritas entre bloques; el prefijo de lista queda fuera de los asteriscos
-      const out=whole?sel.slice(1,-1):sel.split('\n').map(l=>{const m=l.match(PREFIX_RE),pre=m?m[0]:'',t=l.slice(pre.length),core=t.trim();
+      const out=whole?sel.slice(1,-1):sel.split('\n').map(l=>{const am=alignPart(l),m=l.slice(am.length).match(PREFIX_RE),pre=am+(m?m[0]:''),t=l.slice(pre.length),core=t.trim();
         if(!core)return l;const i=t.indexOf(core);return pre+t.slice(0,i)+'*'+core.replace(/\*/g,'')+'*'+t.slice(i+core.length)}).join('\n');
       insert(out,a,b);ta.setSelectionRange(a,a+out.length);
     }
@@ -122,19 +124,46 @@ function mdApply(kind){
     const {ls,le}=lineAt(v,a,b);
     const lines=v.slice(ls,le).split('\n'),mark={bullet:'- ',number:'1. ',indent:'> ',indent2:'>> '}[kind];
     const off=lines.filter(l=>l.trim()).every(l=>lineKind(l)===kind)&&lines.some(l=>l.trim()); // ya tenían esa marca: se quita
-    let n=0;const out=lines.map(l=>{if(!l.trim())return l;const t=l.replace(PREFIX_RE,'');return off?t:(kind==='number'?`${++n}. `:mark)+t}).join('\n');
+    let n=0;const out=lines.map(l=>{if(!l.trim())return l;const am=alignPart(l),t=l.slice(am.length).replace(PREFIX_RE,'');return am+(off?t:(kind==='number'?`${++n}. `:mark)+t)}).join('\n');
     insert(out,ls,le);ta.setSelectionRange(ls,ls+out.length);
   }
   fire(ta);comState();
 }
-const lineKind=l=>/^>>\s/.test(l)?'indent2':/^>\s/.test(l)?'indent':/^\d+\.\s*/.test(l)?'number':/^[-–—•◦▪‣▸►]/.test(l)?'bullet':null;
+const lineKind=l=>{l=l.slice(alignPart(l).length);return /^>>\s/.test(l)?'indent2':/^>\s/.test(l)?'indent':/^\d+\.\s*/.test(l)?'number':/^[-–—•◦▪‣▸►]/.test(l)?'bullet':null};
 // Estado activo según la línea del cursor (y si el cursor está dentro de un *par*)
 function comState(){
   const v=ta.value,a=ta.selectionStart,{ls,le}=lineAt(v,a),line=v.slice(ls,le),pos=a-ls,kind=lineKind(line);
   const before=line.slice(0,pos),sel=v.slice(a,ta.selectionEnd);
   const bold=/^\*[^*\n]+\*$/.test(sel)||((before.split('*').length-1)%2===1&&line.slice(pos).includes('*'));
   document.querySelectorAll('[data-for=comunicados] [data-md]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.md==='bold'?bold:b.dataset.md===kind));
+  const lines=v.split('\n'),[i0,i1]=blockSpan(lines,lineIndex(v,a),lineIndex(v,a));
+  let al=COM_DEFAULT;for(let i=i0;i<=i1;i++){const m=lines[i].match(ALIGN_RE);if(m){al=ALIGN_KEY[m[1].toLowerCase()];break}}
+  document.querySelectorAll('[data-for=comunicados] [data-align]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.align===al));
 }
+/* Alineación (Comunicados): por bloque del parser. Una línea con viñeta, número o sangría es un bloque; las líneas
+   normales seguidas forman un párrafo. La alineación de la plantilla (justificado) no escribe marca. */
+const COM_DEFAULT='justify',ALIGN_WORD={left:'izquierda',center:'centro',right:'derecha',justify:'justificado'};
+const ALIGN_KEY=Object.fromEntries(Object.entries(ALIGN_WORD).map(([k,w])=>[w,k]));
+const lineIndex=(v,p)=>v.slice(0,p).split('\n').length-1;
+function blockSpan(lines,i0,i1){
+  const plain=i=>lines[i]!==undefined&&lines[i].trim()&&!lineKind(lines[i]);
+  if(plain(i0))while(plain(i0-1))i0--;
+  if(plain(i1))while(plain(i1+1))i1++;
+  return[i0,i1];
+}
+function alignCom(al){
+  const v=ta.value,a=ta.selectionStart,b=ta.selectionEnd,lines=v.split('\n');
+  const [i0,i1]=blockSpan(lines,lineIndex(v,a),lineIndex(v,b>a&&v[b-1]==='\n'?b-1:b));
+  const starts=[];let acc=0;for(const l of lines){starts.push(acc);acc+=l.length+1}
+  const mark=al===COM_DEFAULT?'':`[${ALIGN_WORD[al]}] `,pre={},out=[];
+  for(let i=i0;i<=i1;i++){const l=lines[i],full=!!l.trim(),old=full?alignPart(l).length:0;pre[i]=[old,full?mark.length:0];out.push(full?mark+l.slice(old):l)}
+  // la selección se conserva sobre los mismos caracteres
+  const map=p=>{const i=lineIndex(v,p);if(i<i0)return p;let d=0;for(let k=i0;k<=Math.min(i-1,i1);k++)d+=pre[k][1]-pre[k][0];
+    if(i>i1)return p+d;const o=p-starts[i],[op,np]=pre[i];return starts[i]+d+(o<op?np:o-op+np)};
+  const na=map(a),nb=map(b);
+  insert(out.join('\n'),starts[i0],starts[i1]+lines[i1].length);ta.setSelectionRange(na,nb);fire(ta);comState();
+}
+document.querySelectorAll('[data-for=comunicados] [data-align]').forEach(b=>b.addEventListener('click',()=>alignCom(b.dataset.align)));
 document.querySelectorAll('[data-md]').forEach(b=>b.addEventListener('click',()=>mdApply(b.dataset.md)));
 ['keyup','mouseup','input','focus','select'].forEach(t=>ta.addEventListener(t,comState));
 ta.addEventListener('keydown',e=>{if(isBold(e)){e.preventDefault();mdApply('bold')}});
@@ -163,13 +192,26 @@ const conBar=document.querySelector('[data-for=condolencias]');
 let lastRange=null;
 document.addEventListener('selectionchange',()=>{const sl=getSelection();if(sl.rangeCount&&ed.contains(sl.anchorNode)&&ed.contains(sl.focusNode))lastRange=sl.getRangeAt(0).cloneRange()});
 conBar.addEventListener('click',e=>{
-  if(!e.target.closest('[data-style]'))return;
-  const sl=getSelection();
-  if(lastRange&&!(sl.rangeCount&&!sl.isCollapsed&&ed.contains(sl.anchorNode))){sl.removeAllRanges();sl.addRange(lastRange)}
+  const st=e.target.closest('[data-style]'),al=e.target.closest('[data-align]');if(!st&&!al)return;
+  const sl=getSelection(),inEd=sl.rangeCount&&ed.contains(sl.anchorNode);
+  if(lastRange&&!(inEd&&(al||!sl.isCollapsed))){sl.removeAllRanges();sl.addRange(lastRange)}
   snap(); // antes de aplicar: guarda lo escrito
 },true);
 conBar.addEventListener('click',e=>{if(e.target.closest('[data-style]')){snap();conState()}});
 conBar.querySelectorAll('[data-hist]').forEach(b=>b.addEventListener('click',()=>step(b.dataset.hist==='undo'?-1:1)));
+/* Alineación (Condolencias): por bloque del editor (data-align); centrado es la plantilla y no escribe atributo.
+   El texto no cambia, así que la selección queda intacta. */
+function conBlocks(){
+  const s=getSelection();if(!s.rangeCount||!ed.contains(s.anchorNode))return[];
+  const r=s.getRangeAt(0),kids=[...ed.children].filter(c=>r.intersectsNode(c));
+  return kids.length?kids:[];
+}
+function alignCon(al){
+  const blocks=conBlocks();if(!blocks.length)return;
+  for(const bl of blocks){if(al==='center')delete bl.dataset.align;else bl.dataset.align=al}
+  fire(ed);snap();conState();
+}
+conBar.querySelectorAll('[data-align]').forEach(b=>b.addEventListener('click',()=>alignCon(b.dataset.align)));
 ed.addEventListener('keydown',e=>{
   if(isUndo(e)){e.preventDefault();step(-1)}else if(isRedo(e)){e.preventDefault();step(1)}
   else if(isBold(e)){e.preventDefault();conBar.querySelector('[data-style=bold]').click()}
@@ -184,6 +226,8 @@ function conState(){
   else{const w=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT);while(w.nextNode())if(w.currentNode.nodeValue.trim()&&r.intersectsNode(w.currentNode))found.add(styleOf(w.currentNode))}
   const one=found.size===1?[...found][0]:null;
   conBar.querySelectorAll('[data-style]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.style===one));
+  const als=new Set(conBlocks().map(bl=>bl.dataset.align||'center')),al=als.size===1?[...als][0]:null;
+  conBar.querySelectorAll('[data-align]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.align===al));
 }
 document.addEventListener('selectionchange',conState);
 histState();

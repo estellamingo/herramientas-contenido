@@ -21,6 +21,8 @@
     "Condolencias: una sola barra Regular · Bold · Black con estado de la selección e historial propio (deshacer/rehacer)",
     "Fecha común de Comunicados y Condolencias: hoy por defecto, formato institucional, calendario y «Hoy»; sin errores de zona horaria",
     "La medida de la pieza y los archivos que se exportan se indican junto al formato y en el botón de exportar",
-    "Móvil: Contenido · Pieza · Composición en Titulares; Contenido · Pieza en documentos"
+    "Móvil: Contenido · Pieza · Composición en Titulares; Contenido · Pieza en documentos",
+    "Barra de formato común en Comunicados y Condolencias (pesos compactos en Condolencias)",
+    "Alineación por párrafo (izquierda, centro, derecha, justificado) en Comunicados y Condolencias, reproducida en los PNG; sin alinear, cada plantilla conserva la suya"
   ]
 }

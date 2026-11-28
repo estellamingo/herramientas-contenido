@@ -106,12 +106,12 @@ Conmutador, formatos de la pieza, Provincia/Marca, navegación. Fondo `canvas`, 
 ### Barra de formato (`.fmtBar`) · componente común
 Un único componente para todos los editores de Daedalus. Cada producto aporta **solo sus herramientas**; el aspecto y el comportamiento son los mismos. Referencia: la barra de Comunicados.
 
-**Anatomía.** Grupos (`.fmtGroup`) con fondo `canvas` y filete, separados por 6 px; dentro, botones de herramienta (`.tbtn`). El grupo de historial (deshacer · rehacer) va siempre el último, alineado a la derecha.
+**Anatomía.** Grupos (`.fmtGroup`) con fondo `canvas` y filete, separados por 6 px; dentro, botones de herramienta (`.tbtn`). Orden: herramientas del producto · **Alineación** · **Historial** (siempre el último, a la derecha). Si la barra no cabe en una fila, se parte antes de Alineación (`.fmtBreak`, con *container queries* según el ancho que necesita cada barra): la segunda fila es siempre Alineación + Historial, nunca el historial solo.
 
 | Producto | Grupos de herramientas | Historial |
 |---|---|---|
-| Comunicados | Negrita · Viñetas, Lista numerada · Sangría, Doble sangría | Deshacer · Rehacer (pila nativa del texto) |
-| Condolencias | Regular · Bold · Black | Deshacer · Rehacer (historial propio: la pila nativa no ve los cambios de jerarquía) |
+| Comunicados | Negrita · Viñetas, Lista numerada · Sangría, Doble sangría · Alineación | Deshacer · Rehacer (pila nativa del texto) |
+| Condolencias | Regular · Bold · Black · Alineación | Deshacer · Rehacer (historial propio: la pila nativa no ve los cambios de jerarquía ni de alineación) |
 
 Solo entran herramientas que la plantilla del producto sabe componer. Condolencias no tiene cursiva, listas, alineaciones ni colores porque su motor no los compone.
 
@@ -123,6 +123,10 @@ Solo entran herramientas que la plantilla del producto sabe componer. Condolenci
 - Etiqueta accesible (`aria-label`) e información emergente (`data-tip`: «Nombre · detalle · atajo»), que aparece a los 350 ms y solo con puntero fino.
 
 **Muestras de peso (`.tweight`, Condolencias).** La misma «A» en Montserrat Regular, Bold y Black, en la fuente que usa la pieza. En la plantilla, el Black es más grande que el resto (40 px frente a 24 px), así que su «A» también lo es (22 px frente a 18 px): así se distingue del Bold de un vistazo.
+
+**Alineación (grupo común).** Izquierda · Centrar · Derecha · Justificar, con los iconos de líneas convencionales. Se aplica al párrafo activo o a todos los párrafos que toca la selección; cada párrafo conserva la suya, así que se pueden mezclar en un documento. La alineación de la plantilla es el valor por defecto y **no se escribe**: Comunicados = justificado (última línea a la izquierda); Condolencias = centrado. El botón activo es la alineación del párrafo del cursor (en Condolencias, ninguno si la selección mezcla varias). La selección se conserva. Ambos motores la reproducen en el PNG:
+- Comunicados: marca al inicio de la línea, antes de la de lista (`[izquierda] `, `[centro] `, `[derecha] `, `[justificado] `), leída por `js/productos/comunicados/alineacion.js` sin cambiar el parser. El exportador dibuja cada palabra donde la pone el DOM. En viñetas y números centrados o a la derecha, el marcador acompaña al texto.
+- Condolencias: `data-align` en el bloque del editor; el motor de layout coloca cada línea (izquierda en 50 px, derecha en 1030 px, justificado repartiendo el hueco entre los espacios salvo en la última línea del bloque o antes de un salto).
 
 **Comportamiento común.**
 - `role="toolbar"`: una parada de tabulación; las flechas, Inicio y Fin recorren los botones.

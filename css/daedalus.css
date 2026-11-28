@@ -395,11 +395,22 @@ select.field option{background:var(--raised);color:var(--text)}
 .richBox:empty::before{content:attr(data-placeholder);color:var(--text-3)}
 .richBox .bold{font-weight:700}
 .richBox .black{font-weight:900;font-size:1.25em}
+.richBox [data-align=left]{text-align:left}.richBox [data-align=center]{text-align:center}.richBox [data-align=right]{text-align:right}.richBox [data-align=justify]{text-align:justify}
 
 /* Barra de formato: grupos con fondo propio, botones de 36 px (44 px táctiles), estado activo invertido como las palabras de corte de Titulares */
 .fmtBar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:var(--s2)}
 .fmtGroup{display:inline-flex;gap:2px;padding:2px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-md)}
 .fmtGroup.history{margin-left:auto}
+/* Si la barra no cabe en una fila, la segunda es siempre Alineación + Historial (nunca el historial solo) */
+.fmtBar{container-type:inline-size}
+.fmtBreak{display:none}
+/* umbral = ancho que necesita la barra en una fila: botones de 36 px; con 44 px (móvil o táctil), el segundo bloque */
+@container (max-width:469px){[data-for=comunicados] .fmtBreak{display:block;flex-basis:100%;height:0}}
+@container (max-width:375px){[data-for=condolencias] .fmtBreak{display:block;flex-basis:100%;height:0}}
+@media (max-width:899px),(pointer:coarse){
+  @container (max-width:559px){[data-for=comunicados] .fmtBreak{display:block;flex-basis:100%;height:0}}
+  @container (max-width:449px){[data-for=condolencias] .fmtBreak{display:block;flex-basis:100%;height:0}}
+}
 .tbtn{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:36px;padding:0 8px;border:0;border-radius:var(--r-sm);background:transparent;color:var(--text);transition:background-color var(--t) var(--ease),color var(--t) var(--ease)}
 .tbtn svg.i{width:18px;height:18px}
 .tbtn:hover{background:var(--raised-2)}
@@ -474,6 +485,15 @@ select.field option{background:var(--raised);color:var(--text)}
 #comShell .text-layer .indent{text-align:justify;text-align-last:left}
 #comShell .text-layer .indent-1{margin-left:36px;width:calc(100% - 36px)}
 #comShell .text-layer .indent-2{margin-left:72px;width:calc(100% - 72px)}
+/* Alineación por párrafo (marca [izquierda]/[centro]/[derecha]/[justificado]); sin clase, la composición de la plantilla */
+#comShell .text-layer p.al-l,#comShell .text-layer p.al-l .block-content{text-align:left;text-align-last:left}
+#comShell .text-layer p.al-c,#comShell .text-layer p.al-c .block-content{text-align:center;text-align-last:center}
+#comShell .text-layer p.al-r,#comShell .text-layer p.al-r .block-content{text-align:right;text-align-last:right}
+#comShell .text-layer p.al-j,#comShell .text-layer p.al-j .block-content{text-align:justify;text-align-last:left}
+/* Viñetas y números centrados o a la derecha: el marcador acompaña a su texto */
+#comShell .text-layer p.al-c:is(.bullet,.numbered){justify-content:center}
+#comShell .text-layer p.al-r:is(.bullet,.numbered){justify-content:flex-end}
+#comShell .text-layer p:is(.al-c,.al-r):is(.bullet,.numbered) .block-content{flex:0 1 auto}
 
 /* ===== Condolencias: estilos del documento (copiados de condolencias.html 14.5.0, acotados a su lienzo) ===== */
 #previewShell .artboard{position:relative;width:1080px;background:#fff;color:#111;overflow:hidden}

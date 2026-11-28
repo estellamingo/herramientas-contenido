@@ -67,7 +67,9 @@ async function run(mode){
   }
   log(fails?`${fails} fallos`:'Todo correcto',fails?'ko':'ok');window.__done=fails;
 }
-document.getElementById('refdir').textContent=REF;
+document.getElementById('refdir').textContent=REF+' · densidad de pantalla '+devicePixelRatio;
+// Comunicados compone su texto en el DOM: sus PNG dependen de la densidad de pantalla con la que se generaron las referencias
+// (Windows: 1,25). Con otra densidad, la página 14.5.0 y la app fallan igual; compararlas entre sí sigue siendo válido.
 document.getElementById('run').onclick=()=>run(null);
 document.getElementById('gen').onclick=()=>confirm('¿Sobrescribir las referencias de Titulares en '+REF+' con titulares.html?')&&run('titulares');
 document.getElementById('genDocs').onclick=()=>confirm('¿Sobrescribir las referencias de Comunicados y Condolencias en '+REF+' con comunicado.html y condolencias.html?')&&run('docs');

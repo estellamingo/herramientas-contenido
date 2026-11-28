@@ -2,6 +2,7 @@
    con los otros productos: dateInput→conDateInput, artboard→conArtboard, botón con icono; el encaje de la vista,
    la fecha y el historial (deshacer/rehacer, que incluye los cambios de jerarquía) los hace el armazón.
    La adaptación 4:5, el PNG, el ZIP y compartir vienen de js/export/social.js (antes duplicados).
+   Alineación por bloque (data-align="left|center|right|justify" en el bloque del editor); sin ella, centrado como la plantilla.
    El layout (computeCondolenciasLayout) y el dibujo del documento no cambian. */
 (()=>{
 const editor=document.getElementById("editor");
@@ -32,6 +33,7 @@ const TEXT_TO_RIBBON_GAP=20; // 20px desde la última línea hasta el inicio del
 const BOTTOM_MARGIN=30; // 30px desde el final del lazo hasta el fin del documento
 const BLOCK_GAP=32; // Separación vertical entre bloques/párrafos independientes
 const MAX_CONTENT_WIDTH=980; // Ancho útil (1080 - 50*2 de margen lateral)
+const MARGIN_X=50; // margen lateral del texto (borde izquierdo del ancho útil)
 
 const EXAMPLE=`<div data-block="1"><span class="regular">La Fiscalía General del Estado expresa sus más sinceras condolencias y sentimientos de pesar al presidente de la República, </span><span class="bold">Daniel Noboa Azín</span><span class="regular">, y a la primera dama, </span><span class="bold">Lavinia Valbonesi</span><span class="regular">, así como a sus familiares, amigos y allegados, ante la irreparable pérdida de:</span></div><div data-block="1"><span class="black">Stefano Noboa Valbonesi</span></div><div data-block="1"><span class="regular">Que la fuerza y la resignación los acompañen en estos duros momentos.</span></div>`;
 
@@ -103,16 +105,28 @@ function blocksFromEditor(){
     return "regular";
   }
 
+  // Alineación del bloque: la del elemento más cercano que la declara; sin ella, la de la plantilla (centrado)
+  function nearestAlign(el){
+    while(el && el!==temp){
+      if(el.dataset?.align)return el.dataset.align;
+      el=el.parentElement;
+    }
+    return null;
+  }
+
   const blocks=[];
   let currentBlock=[];
+  let currentAlign=null;
 
   function flushBlock(){
     if(currentBlock.length>0){
       const clean=currentBlock.filter(p=>p.text.length>0);
       if(clean.some(p=>p.text.trim().length>0)){
+        if(currentAlign)clean.align=currentAlign;
         blocks.push(clean);
       }
       currentBlock=[];
+      currentAlign=null;
     }
   }
 
@@ -132,6 +146,7 @@ function blocksFromEditor(){
 
   function walk(node){
     if(node.nodeType===Node.TEXT_NODE){
+      if(currentBlock.length===0)currentAlign=nearestAlign(node.parentElement);
       appendText(node.nodeValue, nearestStyle(node.parentElement));
       return;
     }
@@ -229,7 +244,7 @@ function computeCondolenciasLayout(blocks, ctx){
     let currentWidth=0;
     let currentLineHeight=34;
 
-    const pushLine=()=>{
+    const pushLine=(forced=false)=>{
       if(currentTokens.length===0)return;
       // Eliminar espacios vacíos al inicio y final para centrado matemático simétrico
       while(currentTokens.length>0 && !currentTokens[0].text.trim()){
@@ -253,7 +268,8 @@ function computeCondolenciasLayout(blocks, ctx){
           width:w,
           lineHeight:lh,
           y:currentY,
-          x:540 - w/2
+          x:540 - w/2,
+          forced
         };
         blockLines.push(lineObj);
         allLines.push(lineObj);
@@ -266,7 +282,7 @@ function computeCondolenciasLayout(blocks, ctx){
 
     for(const token of tokens){
       if(token.isNewline){
-        pushLine();
+        pushLine(true);
         continue;
       }
 
@@ -288,7 +304,24 @@ function computeCondolenciasLayout(blocks, ctx){
     }
     pushLine();
 
+    // Alineación del bloque. Centrado (la plantilla) deja x tal cual. Justificado reparte el hueco entre los espacios,
+    // salvo en la última línea del bloque o antes de un salto de línea, que van a la izquierda (como en CSS).
+    const align=parts.align;
+    if(align && align!=="center"){
+      blockLines.forEach((line,i)=>{
+        const last=i===blockLines.length-1 || line.forced;
+        if(align==="left")line.x=MARGIN_X;
+        else if(align==="right")line.x=MARGIN_X+MAX_CONTENT_WIDTH-line.width;
+        else if(align==="justify"){
+          line.x=MARGIN_X;
+          const spaces=line.tokens.filter(t=>!t.text.trim()).length;
+          if(!last && spaces)line.spaceExtra=Math.max(0,(MAX_CONTENT_WIDTH-line.width)/spaces);
+        }
+      });
+    }
+
     layoutBlocks.push({
+      align,
       lines:blockLines
     });
 
@@ -326,6 +359,7 @@ function render(){
   for(const block of layoutData.blocks){
     const blockDiv=document.createElement("div");
     blockDiv.className="content-block";
+    if(block.align && block.align!=="center")blockDiv.style.alignItems=block.align==="right"?"flex-end":"flex-start";
     for(const line of block.lines){
       const lineDiv=document.createElement("div");
       lineDiv.className="content-line";
@@ -334,6 +368,7 @@ function render(){
         const span=document.createElement("span");
         span.className=t.style;
         span.textContent=t.text;
+        if(line.spaceExtra && !t.text.trim())span.style.paddingRight=`${line.spaceExtra}px`;
         lineDiv.appendChild(span);
       }
       blockDiv.appendChild(lineDiv);
@@ -365,7 +400,7 @@ function drawCenteredLine(ctx,line){
     ctx.fillStyle="#111";
     ctx.textBaseline="alphabetic";
     ctx.fillText(token.text,x,baseline);
-    x+=token.width||ctx.measureText(token.text).width;
+    x+=(token.width||ctx.measureText(token.text).width)+(line.spaceExtra && !token.text.trim()?line.spaceExtra:0);
   }
 }
 
