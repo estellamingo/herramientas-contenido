@@ -1,0 +1,126 @@
+<style>
+/* ===== PROTOTIPO C · arquitectura híbrida ===== */
+.protoTag{font-size:var(--fs-xs);color:var(--text-3);border:1px solid var(--line-2);border-radius:999px;padding:2px 8px}
+.headActions{display:flex;align-items:center;gap:2px}
+.grow{flex:1}
+.editorSec{display:flex;flex-direction:column;padding:var(--s4) var(--s4) var(--s3)}
+.editorSec .secHead{margin-bottom:var(--s2)}
+.dock{border-top:1px solid var(--line);padding:var(--s3) var(--s4) var(--s4);display:grid;gap:var(--s2)}
+.dockRow{display:flex;align-items:center;gap:var(--s2);min-height:34px}
+.dockLabel{flex:0 0 88px;font-size:var(--fs-sm);color:var(--text-2)}
+.photoThumb.sm{width:30px;height:30px;border-radius:4px}
+.dock .seg button{height:28px;font-size:var(--fs-sm)}
+.brandPick{justify-content:flex-start;background:var(--raised)}
+.brandPick img{height:18px;width:40px;object-fit:contain}
+.brandPick svg{margin-left:auto}
+#geoFields{display:none}
+/* biblioteca dentro de la columna de contenido */
+.libPanel{position:absolute;inset:0;z-index:6;background:var(--surface);display:flex;flex-direction:column}
+.libPanel[hidden]{display:none}
+.libHead{display:flex;align-items:center;gap:var(--s1);padding:var(--s2) var(--s3);min-height:52px;border-bottom:1px solid var(--line)}
+.libHead h2{font-size:var(--fs-md)}
+.libBody{flex:1;overflow:auto;padding:0 var(--s4) var(--s4)}
+/* inspector */
+.inspStrip{display:none}
+.layers{display:grid;padding:var(--s2);border-bottom:1px solid var(--line)}
+.layer{display:flex;align-items:center;gap:var(--s2);height:32px;padding:0 var(--s2);border:0;border-radius:var(--r-sm);background:transparent;color:var(--text-2);font-size:var(--fs-md);text-align:left}
+.layer:hover{background:var(--raised);color:var(--text)}
+.layer.active{background:var(--raised-2);color:var(--text)}
+.layer em,.layerGroupHead em{margin-left:auto;font-style:normal;font-size:var(--fs-xs);color:var(--text-3)}
+.layerGroup{position:relative;margin:2px 0}
+.layerGroupHead{display:flex;align-items:center;gap:var(--s2);height:28px;padding:0 var(--s2);font-size:var(--fs-sm);color:var(--text-2)}
+.layer.child{padding-left:32px;height:30px}
+.layerGroup::before{content:"";position:absolute;left:15px;top:28px;bottom:8px;width:1px;background:var(--line-2)}
+.layerGroup.active .layerGroupHead{color:var(--text)}
+.layerGroup.active::before{background:var(--text-2)}
+.insp{display:none;padding:var(--s4)}
+.insp.show{display:block}
+.insp+.insp.show.blockSec{border-top:1px solid var(--line)}
+.blockSec.show{border-top:1px solid var(--line)}
+.ctlLabel{font-size:var(--fs-sm);color:var(--text-2);margin-top:var(--s4)}
+.ctlLabel span{color:var(--text-3)}
+.lines{margin-top:var(--s2)}
+.ctl+.ctl{margin-top:var(--s3)}
+.btnRow{display:flex;gap:var(--s2);margin-top:var(--s3)}
+.empty{font-size:var(--fs-sm);color:var(--text-3);margin:0}
+.compActions{border-top:1px solid var(--line);padding:var(--s3) var(--s2)}
+#compWarnings{padding:var(--s3) var(--s4) 0}
+.selAction{display:none}
+
+/* ===== Escritorio (≥900) ===== */
+@media (min-width:900px){
+  .protoC{--colL:clamp(340px,27vw,420px);--colR:clamp(276px,21vw,316px);--strip:44px;
+    grid-template-columns:var(--colL) minmax(0,1fr) var(--colR)!important;grid-template-rows:none!important;grid-template-areas:"content preview compose"!important;
+    transition:grid-template-columns 200ms var(--ease)}
+  .protoC .panelNav{display:none!important}
+  .protoC .col-content{grid-area:content;display:flex!important;flex-direction:column;overflow:hidden;position:relative;border-right:1px solid var(--line)}
+  .protoC .col-compose{grid-area:compose;display:block!important;border-left:1px solid var(--line);border-right:0}
+  .protoC .editorSec{flex:1;min-height:0}
+  .protoC .editorSec .pasteBox{flex:1;min-height:0;max-height:none;resize:none;field-sizing:fixed;font-size:14px;line-height:1.6;padding:var(--s4)}
+  .protoC .editorSec .notes{max-height:28%;overflow:auto}
+  /* inspector plegado: una tira estrecha que dice qué está seleccionado */
+  .protoC.inspClosed{grid-template-columns:var(--colL) minmax(0,1fr) var(--strip)!important}
+  .protoC.inspClosed .inspInner{display:none}
+  .protoC.inspClosed .col-compose{overflow:hidden}
+  .protoC.inspClosed .inspStrip{display:flex;flex-direction:column;align-items:center;gap:var(--s3);width:100%;height:100%;padding:var(--s3) 0;border:0;background:transparent;color:var(--text-2)}
+  .protoC.inspClosed .inspStrip:hover{background:var(--raised);color:var(--text)}
+  .inspStrip span{writing-mode:vertical-rl;font-size:var(--fs-sm)}
+  /* texto ampliado: lectura cómoda del boletín; el lienzo sigue visible */
+  .protoC.textWide{--colL:min(760px,54vw)}
+  .protoC.textWide .editorSec .pasteBox{font-size:15.5px;line-height:1.7;padding:var(--s5) var(--s6)}
+  .protoC.textWide .dock{grid-template-columns:1fr 1fr;column-gap:var(--s5)}
+  .protoC.textWide #brandRow{grid-column:2}
+  .protoC.textWide .brandGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #expandText[aria-pressed=true]{background:var(--text);color:#111}
+}
+@media (min-width:900px) and (max-width:1279px){
+  .protoC{--colL:clamp(300px,30vw,340px);--colR:272px}
+  .protoC.textWide{--colL:min(560px,56vw)}
+  .protoTag{display:none}
+  .protoC .stage{padding:var(--s3)}
+  .protoC .dockLabel{flex-basis:76px}
+}
+
+/* Columna estrecha (escritorio reducido y móvil): etiquetas encima de cada fila */
+@media (max-width:1279px){
+  .dockRow{flex-wrap:wrap;row-gap:6px}
+  .dockLabel{flex:0 0 100%!important}
+  .dockRow .photoName{flex:1;min-width:0}
+  #brandRow .dockLabel{display:none}
+}
+/* ===== Móvil (<900): una tarea por pantalla ===== */
+@media (max-width:899px){
+  .protoTag,#expandText,.inspStrip,#inspClose{display:none!important}
+  .protoC .col-content{position:relative}
+  .protoC .editorSec .pasteBox{min-height:46dvh;max-height:none;font-size:16px}
+  .dockLabel{flex-basis:96px}
+  .dock .seg button{height:40px}
+  .dockRow{min-height:44px}
+  .photoThumb.sm{width:40px;height:40px}
+  /* biblioteca: hoja a pantalla completa con zonas seguras */
+  .libPanel{position:fixed;inset:0;z-index:50;padding:var(--safe-t) 0 var(--safe-b)}
+  .libHead{min-height:56px}
+  /* composición: la pieza fija arriba, elementos en una fila desplazable y sus propiedades debajo */
+  .protoC[data-panel=compose] .col-compose{display:block}
+  .layers{display:flex;gap:var(--s1);overflow-x:auto;padding:var(--s2) var(--s3);scrollbar-width:none;background:var(--surface)}
+  .layerGroup{display:contents}
+  .layerGroup::before,.layerGroupHead{display:none}
+  .layer,.layer.child{flex:none;height:40px;padding:0 var(--s3);background:var(--raised);border-radius:999px}
+  .layer svg{display:none}
+  .layer em{display:none}
+  .layer.active{background:var(--text);color:#111}
+  .compHead{display:none}
+  /* en Pieza, el elemento tocado ofrece ir a sus ajustes */
+  .selAction:not([hidden]){display:inline-flex}
+  #brandChip{display:none!important} /* en móvil se deselecciona tocando fuera; el botón lleva a los ajustes */
+}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-brand" viewBox="0 0 24 24"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2 8 12.7 4 8.8 9.5 8z"/></symbol>
+  <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1.5"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-9 8"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></symbol>
+  <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7"/></symbol>
+</svg>

@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#000}iframe{border:0;position:fixed;left:0;top:0}</style>
+<iframe id="f"></iframe>
+<script>// Solo pruebas locales: abre una página en un marco del tamaño indicado (para capturas de escritorio y móvil).
+const q=new URLSearchParams(location.search),f=document.getElementById('f');f.style.width=q.get('w')+'px';f.style.height=q.get('h')+'px';f.src=q.get('u');</script>

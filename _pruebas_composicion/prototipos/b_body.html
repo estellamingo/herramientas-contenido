@@ -1,0 +1,109 @@
+<header class="topbar bTop">
+  <a href="index.html" aria-label="Volver al inicio de Daedalus"><svg class="i"><use href="#i-back"/></svg>Daedalus</a>
+  <span class="crumbSep" aria-hidden="true"></span>
+  <h1>Titulares</h1><span class="protoTag">Propuesta B · Espacio de trabajo adaptable</span>
+  <div class="topCenter">
+    <div class="seg formats" role="tablist" aria-label="Formato">
+      <button class="tab active" data-format="square" role="tab" aria-selected="true">1:1</button>
+      <button class="tab" data-format="portrait" role="tab" aria-selected="false">4:5</button>
+      <button class="tab" data-format="story" role="tab" aria-selected="false">9:16</button>
+    </div>
+  </div>
+  <div class="exportGroup">
+    <button id="downloadAll" type="button" class="btn">Los 3 formatos</button>
+    <button id="download" type="button" class="btn primary"><svg class="i"><use href="#i-download"/></svg><span id="downloadLabel">Descargar 1:1</span></button>
+  </div>
+</header>
+<main id="app" class="ws" data-pane="text">
+  <!-- Barra de herramientas: abre un panel cada vez -->
+  <nav class="rail" aria-label="Paneles">
+    <button type="button" data-pane="text" class="active" aria-pressed="true"><svg class="i"><use href="#i-text"/></svg><span>Texto</span></button>
+    <button type="button" data-pane="brand" aria-pressed="false"><svg class="i"><use href="#i-brand"/></svg><span>Marca</span></button>
+    <button type="button" data-pane="comp" aria-pressed="false"><svg class="i"><use href="#i-sliders"/></svg><span>Ajustes</span><i class="dot" id="railAlert" hidden></i></button>
+  </nav>
+
+  <aside class="drawer" id="drawer">
+    <section class="pane" data-pane="text" aria-label="Texto del redactor">
+      <div class="paneHead"><h2 id="hText">Texto del redactor</h2>
+        <button id="expandText" type="button" class="btn quiet sm" aria-pressed="false"><svg class="i"><use href="#i-expand"/></svg><span>Ampliar</span></button>
+        <button id="pasteClear" type="button" class="btn quiet sm" aria-label="Limpiar el texto"><svg class="i"><use href="#i-clear"/></svg></button>
+        <button type="button" class="btn quiet sm closePane" aria-label="Cerrar panel"><svg class="i"><use href="#i-x"/></svg></button></div>
+      <textarea id="pasteBox" class="pasteBox" spellcheck="true" aria-labelledby="hText" placeholder="Pega aquí los mensajes de WhatsApp…"></textarea>
+      <div id="pasteReport" class="notes" aria-live="polite"></div>
+      <input type="hidden" id="place"><input type="hidden" id="title"><input type="hidden" id="subtitle"><input type="hidden" id="bullet1"><input type="hidden" id="bullet2">
+    </section>
+    <section class="pane" data-pane="brand" aria-label="Identificación">
+      <div class="paneHead"><h2 id="hId">Identificación</h2><button type="button" class="btn quiet sm closePane" aria-label="Cerrar panel"><svg class="i"><use href="#i-x"/></svg></button></div>
+      <div class="paneBody">
+        <div class="seg" role="group" aria-labelledby="hId">
+          <button type="button" class="modeBtn active" data-mode="geo">Provincia</button>
+          <button type="button" class="modeBtn" data-mode="case">Marca del caso</button>
+        </div>
+        <div id="geoFields"><p class="caption">La provincia se toma de la primera línea del texto.</p></div>
+        <div id="caseFields" class="hidden">
+          <div class="search"><svg class="i"><use href="#i-search"/></svg><input id="brandSearch" type="search" placeholder="Buscar marca…" aria-label="Buscar marca" autocomplete="off"></div>
+          <div id="recentBrandsWrap" class="hidden"><div class="groupLabel"><span>Recientes</span></div><div id="recentBrands" class="brandGrid recents"></div></div>
+          <div class="groupLabel"><span>Biblioteca</span><span id="brandCount"></span></div>
+          <div id="brandGrid" class="brandGrid"></div>
+          <div class="libActions">
+            <button id="syncBrands" class="btn quiet sm" type="button">Actualizar biblioteca</button>
+            <label class="btn quiet sm filebtn">Usar un PNG temporal<input id="caseLogoFile" type="file" accept="image/png,.png"></label>
+          </div>
+          <div id="brandSyncMeta" class="meta"></div><div id="caseLogoStatus" class="meta"></div>
+        </div>
+      </div>
+    </section>
+    <section class="pane" data-pane="comp" aria-label="Ajustes del formato">
+      <div class="paneHead"><h2>Ajustes <span id="compFormat" class="fmtTag"></span></h2><button type="button" class="btn quiet sm closePane" aria-label="Cerrar panel"><svg class="i"><use href="#i-x"/></svg></button></div>
+      <div id="compLegacyNote" class="note hidden">Motor anterior</div>
+      <div id="compBody" class="paneBody">
+        <div id="compWarnings" class="notes" aria-live="polite"></div>
+        <label class="switch"><input id="showGuides" type="checkbox">Mostrar guías</label>
+        <div class="compActions"><button id="resetComp" type="button" class="btn quiet sm"><svg class="i"><use href="#i-reset"/></svg><span id="resetCompLabel">Restablecer 1:1</span></button><button id="resetCompAll" type="button" class="btn quiet sm">Restablecer los 3</button></div>
+        <p class="caption">Para ajustar un elemento, selecciónalo en la pieza.</p>
+      </div>
+    </section>
+  </aside>
+
+  <section class="col-preview bCanvas" aria-label="Pieza">
+    <div id="stage" class="stage">
+      <canvas id="canvas" width="1080" height="1080" tabindex="0" aria-label="Pieza"></canvas>
+      <!-- Sin fotografía: la acción está en el propio lienzo -->
+      <label id="photoBtn" class="btn photoEmpty filebtn"><svg class="i"><use href="#i-upload"/></svg><span id="photoBtnLabel">Cargar fotografía</span><input id="imageFile" type="file" accept="image/*"></label>
+      <img id="photoThumb" alt="" hidden><span id="photoName" hidden></span>
+      <!-- Herramientas del elemento seleccionado -->
+      <div id="ctxCard" class="ctxCard" hidden role="dialog" aria-labelledby="ctxTitle">
+        <div class="ctxHead"><strong id="ctxTitle"></strong><button type="button" class="btn quiet sm" id="ctxClose" aria-label="Deseleccionar"><svg class="i"><use href="#i-x"/></svg></button></div>
+        <div class="ctxSec" data-for="title">
+          <div class="ctl"><label for="titleW">Ancho</label><output id="titleWV" for="titleW"></output><input id="titleW" class="range" type="range" min="480" max="940" step="2" value="940"></div>
+          <div id="titleChips" class="lines title"></div>
+        </div>
+        <div class="ctxSec" data-for="sub">
+          <div class="ctl"><label for="subW">Ancho</label><output id="subWV" for="subW"></output><input id="subW" class="range" type="range" min="480" max="940" step="2" value="940"></div>
+          <div id="subChips" class="lines sub"></div>
+        </div>
+        <div class="ctxSec" data-for="band">
+          <div class="ctl"><label for="blockY">Posición</label><output id="blockYV" for="blockY"></output><input id="blockY" class="range bipolar" type="range" min="-400" max="400" step="2" value="0"></div>
+          <div class="ctl"><label for="bandOp">Opacidad</label><output id="bandOpV" for="bandOp"></output><input id="bandOp" class="range" type="range" min="0.15" max="0.5" step="0.01" value="0.3"></div>
+        </div>
+        <div class="ctxSec row" data-for="brand">
+          <button type="button" class="btn sm" data-act="changeBrand">Cambiar marca</button><span class="pct" id="brandSize"></span>
+          <button type="button" class="btn quiet sm" data-act="resetBrand" aria-label="Restablecer marca"><svg class="i"><use href="#i-reset"/></svg></button>
+        </div>
+        <div class="ctxSec row" data-for="photo">
+          <label class="btn sm filebtn">Sustituir<input id="imageFile2" type="file" accept="image/*"></label><span class="pct" id="photoZoom"></span>
+          <button type="button" class="btn quiet sm" data-act="resetPhoto" aria-label="Restablecer encuadre"><svg class="i"><use href="#i-reset"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div class="canvasBar">
+      <div class="ctx">
+        <button id="brandChip" type="button" class="selChip" hidden>Marca seleccionada<svg class="i"><use href="#i-x"/></svg></button>
+        <button id="resetCrop" type="button" class="btn quiet sm" hidden><svg class="i"><use href="#i-reset"/></svg><span id="resetLabel">Restablecer encuadre</span></button>
+        <div id="imageStatus" class="notes"></div>
+        <div id="renderStatus" class="status" role="status"></div>
+      </div>
+      <span class="hintLine">Toca un elemento de la pieza para ajustarlo</span>
+    </div>
+  </section>
+</main>

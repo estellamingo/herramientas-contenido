@@ -1,0 +1,37 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><base href="../../">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Daedalus · Propuesta A · Conmutador de producto</title>
+<link rel="icon" href="assets/icons/daedalus.svg"><link rel="stylesheet" href="css/fonts.css"><link rel="stylesheet" href="_pruebas_composicion/unificacion/shared.css">
+<style>
+/* A: un solo espacio de trabajo; el producto se elige en la barra superior */
+.prodSwitch{position:absolute;left:50%;transform:translateX(-50%);width:420px}
+.prodSwitch button{gap:8px}
+@media (max-width:1100px){.prodSwitch{position:static;transform:none;width:auto;margin-left:var(--s3)}}
+@media (max-width:899px){
+  .topbar{flex-wrap:wrap;height:auto;padding-bottom:var(--s2);row-gap:var(--s2)}
+  .prodSwitch{order:3;flex-basis:100%;margin:0;width:100%}
+  .prodSwitch button{font-size:13px;padding:0 6px}
+  .ws{--top:96px}
+}
+</style></head><body>
+<header class="topbar">
+  <span class="wordmark"><img src="assets/icons/daedalus.svg" alt="">Daedalus</span><span class="protoTag">Propuesta A · Conmutador</span>
+  <div class="seg prodSwitch" id="prod" role="tablist" aria-label="Producto"></div>
+  <span class="end"></span>
+</header>
+<main class="ws" id="ws" data-panel="preview"></main>
+<script src="_pruebas_composicion/unificacion/shared.js"></script>
+<script>
+document.body.insertAdjacentHTML('afterbegin',ICONS);
+$('#ws').innerHTML=workspaceHTML();
+// Cada producto conserva su borrador al cambiar de uno a otro
+const pieces={titulares:newPiece('titulares'),comunicados:newPiece('comunicados'),condolencias:newPiece('condolencias')};
+let active=new URLSearchParams(location.search).get('p')||'titulares';
+function paint(){
+  $('#prod').innerHTML=Object.entries(PRODUCTS).map(([k,P])=>`<button role="tab" aria-selected="${k===active}" class="${k===active?'active':''}" data-p="${k}"><span class="prodIcon ${P.cls}">${P.letter}</span>${P.name}</button>`).join('');
+  $$('#prod [data-p]').forEach(b=>b.onclick=()=>{active=b.dataset.p;paint()});
+  mountPiece(pieces[active],els());
+}
+paint();mountMobileNav($('#ws'));
+if(new URLSearchParams(location.search).get('panel'))document.querySelector(`.mnav [data-panel=${new URLSearchParams(location.search).get('panel')}]`)?.click();
+</script></body></html>

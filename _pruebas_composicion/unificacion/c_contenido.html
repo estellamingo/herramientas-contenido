@@ -1,0 +1,73 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><base href="../../">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Daedalus · Propuesta C · Contenido primero</title>
+<link rel="icon" href="assets/icons/daedalus.svg"><link rel="stylesheet" href="css/fonts.css"><link rel="stylesheet" href="_pruebas_composicion/unificacion/shared.css">
+<style>
+/* C: se empieza pegando el contenido. Daedalus propone el producto según su estructura y el espacio se adapta */
+.start{grid-column:1/-1;display:grid;place-items:center;padding:var(--s6)}
+.startCard{width:min(760px,100%)}
+.startCard h1{font-size:22px;letter-spacing:-.01em;margin-bottom:6px}
+.startCard p{color:var(--text-2);margin:0 0 var(--s5)}
+.drop{display:block;width:100%;min-height:220px;border:1.5px dashed var(--line-2);border-radius:12px;background:var(--surface);padding:var(--s5);color:var(--text);font-size:15px;line-height:1.6}
+.drop:focus{border-color:rgba(255,255,255,.4)}
+.or{display:flex;align-items:center;gap:var(--s3);color:var(--text-3);font-size:var(--fs-sm);margin:var(--s5) 0 var(--s3)}
+.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+.prodCards{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2)}
+.prodCard{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;padding:var(--s4);border:0;border-radius:var(--r-md);background:var(--surface);color:var(--text)}
+.prodCard:hover{background:var(--raised)}
+.prodCard small{color:var(--text-3);font-size:var(--fs-xs);line-height:1.4}
+.prodCard .prodIcon{width:22px;height:22px;font-size:12px;border-radius:6px}
+.examples{display:flex;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s3)}
+.detect{display:flex;align-items:center;gap:var(--s2);padding:var(--s3) var(--s4);border-bottom:1px solid var(--line)}
+.detect .btn{gap:8px}
+.detect small{color:var(--text-3);font-size:var(--fs-xs);line-height:1.35}
+.ws.empty .colL,.ws.empty .center,.ws.empty .colR{display:none}
+.ws:not(.empty) .start{display:none}
+.menu{position:absolute;z-index:60;width:320px;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-md);box-shadow:0 16px 40px rgba(0,0,0,.5);padding:6px}
+.menu button{display:flex;gap:12px;align-items:flex-start;width:100%;padding:10px;border:0;border-radius:var(--r-sm);background:transparent;text-align:left;color:var(--text)}
+.menu button:hover,.menu button.on{background:var(--raised)}
+.menu small{display:block;color:var(--text-3);font-size:var(--fs-xs)}
+@media (max-width:899px){.prodCards{grid-template-columns:1fr}.start{padding:var(--s4)}.ws.empty{padding-bottom:0}.ws.empty~.mnav{display:none}}
+</style></head><body>
+<header class="topbar">
+  <span class="wordmark"><img src="assets/icons/daedalus.svg" alt="">Daedalus</span><span class="protoTag">Propuesta C · Contenido primero</span>
+  <span class="end"><button class="btn quiet sm" id="newPiece">${'+'}</button></span>
+</header>
+<main class="ws empty" id="ws" data-panel="preview"></main>
+<script src="_pruebas_composicion/unificacion/shared.js"></script>
+<script>
+document.body.insertAdjacentHTML('afterbegin',ICONS);
+$('#ws').innerHTML=`<section class="start"><div class="startCard"><h1>¿Qué vamos a producir hoy?</h1><p>Pega el texto que te enviaron. Daedalus reconoce si es un titular, un comunicado o unas condolencias.</p>
+ <textarea class="drop" id="drop" placeholder="Pega aquí el contenido…"></textarea>
+ <div class="examples"><span class="caption" style="margin:0;align-self:center">Prototipo · simular pegado:</span><button class="btn sm" data-ex="titulares">WhatsApp de titular</button><button class="btn sm" data-ex="comunicados">Texto de comunicado</button><button class="btn sm" data-ex="condolencias">Texto de condolencias</button></div>
+ <div class="or">o empieza por el producto</div>
+ <div class="prodCards">${Object.entries(PRODUCTS).map(([k,P])=>`<button class="prodCard" data-p="${k}"><span class="prodIcon ${P.cls}">${P.letter}</span><b>${P.name}</b><small>${P.desc}</small></button>`).join('')}</div></div></section>`+workspaceHTML();
+$('#newPiece').innerHTML=ic('i-plus')+'Nueva pieza';
+const REASON={titulares:'Provincia en la primera línea y bloque IG',comunicados:'Párrafos, viñetas y sangrías de un comunicado',condolencias:'Fórmula de condolencias y nombre del fallecido'};
+function detect(t){const s=t.toLowerCase();if(/\n\s*ig\s*:?\s*\n/i.test('\n'+t+'\n'))return'titulares';if(s.includes('condolencias')||s.includes('pésame')||s.includes('pesar'))return'condolencias';return'comunicados'}
+let piece=null,how='';
+function open(product,text,reason){
+  piece=newPiece(product);if(text&&product!=='condolencias')piece.text=text;how=reason||'';
+  $('#ws').classList.remove('empty');paintDetect();
+}
+function paintDetect(){
+  mountPiece(piece,els());
+  const P=PRODUCTS[piece.product],bar=document.createElement('div');bar.className='detect';
+  bar.innerHTML=`<button class="btn sm" id="prodBtn"><span class="prodIcon ${P.cls}">${P.letter}</span>${P.name}${ic('i-down')}</button><small>${how?'Detectado: '+how:'Elegido por ti'}</small>`;
+  $('#content').prepend(bar);
+  $('#prodBtn').onclick=e=>{
+    document.querySelector('.menu')?.remove();const m=document.createElement('div');m.className='menu';const r=e.currentTarget.getBoundingClientRect();m.style.left=r.left+'px';m.style.top=(r.bottom+6)+'px';
+    m.innerHTML=Object.entries(PRODUCTS).map(([k,Q])=>`<button class="${k===piece.product?'on':''}" data-p="${k}"><span class="prodIcon ${Q.cls}">${Q.letter}</span><span>Convertir en ${Q.name.toLowerCase()}<small>${Q.desc}</small></span></button>`).join('');
+    document.body.appendChild(m);m.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const t=piece.text;piece=newPiece(b.dataset.p);how='';m.remove();paintDetect()});
+    setTimeout(()=>document.addEventListener('pointerdown',function f(ev){if(!m.contains(ev.target)){m.remove();document.removeEventListener('pointerdown',f)}}),0);
+  };
+}
+$('#drop').addEventListener('input',e=>{const t=e.target.value;if(t.trim().length>20){const p=detect(t);open(p,t,REASON[p])}});
+$$('[data-ex]').forEach(b=>b.onclick=()=>{const p=b.dataset.ex;open(p,SAMPLES[p],REASON[p])});
+$$('.prodCard').forEach(b=>b.onclick=()=>open(b.dataset.p,null,''));
+$('#newPiece').onclick=()=>{$('#ws').classList.add('empty');$('#drop').value='';$('#drop').focus()};
+mountMobileNav($('#ws'));
+const q=new URLSearchParams(location.search);if(q.get('ex'))document.querySelector(`[data-ex=${q.get('ex')}]`).click();
+if(q.get('panel'))document.querySelector(`.mnav [data-panel=${q.get('panel')}]`)?.click();
+if(q.get('menu')==='1')setTimeout(()=>$('#prodBtn')?.click(),50);
+</script></body></html>

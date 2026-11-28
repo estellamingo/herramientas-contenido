@@ -1,0 +1,77 @@
+<!doctype html><meta charset="utf-8"><title>Pruebas de regresión · Daedalus</title>
+<link rel="icon" href="data:,">
+<style>
+body{font:14px system-ui,sans-serif;background:#141518;color:#ededef;margin:24px}
+button,select{font:inherit;padding:8px 14px;margin-right:8px;border-radius:8px;border:1px solid #444;background:#24262b;color:#fff;cursor:pointer}
+pre{white-space:pre-wrap;background:#1c1d21;padding:12px;border-radius:8px}
+.ok{color:#5fd38d}.ko{color:#ff6b6b}h3{margin:12px 0 4px;font-size:14px;color:#a6aab2}
+iframe{width:1280px;height:800px;border:1px solid #333;margin-top:16px;transform:scale(.5);transform-origin:0 0}
+</style>
+<h1>Pruebas de regresión · Daedalus</h1>
+<p>Titulares: lector de WhatsApp (20 pruebas) y 21 PNG (7 casos × 3 formatos). Comunicados y Condolencias: 4 casos cada uno (original y 4:5). En la app, además, pruebas de interfaz (fecha, barras de formato, selección, historial, distribución).
+Todo se compara píxel a píxel con las referencias generadas con 14.5.0 (<code>f8b22dd</code>).
+«Versión» elige qué se prueba: las páginas 14.5.0 o la aplicación unificada (<code>index.html</code>). Las referencias se generan siempre con las páginas 14.5.0 y requieren <code>saveserver.py</code>.</p>
+<label>Versión <select id="target"><option value="app">Aplicación 15 (index.html)</option><option value="legacy">Páginas 14.5.0</option><option value="both">Ambas</option></select></label>
+<button id="run">Ejecutar pruebas</button><button id="gen">Generar referencias de Titulares</button><button id="genDocs">Generar referencias de Comunicados y Condolencias</button>
+<p>Referencias usadas: <code id="refdir"></code></p>
+<pre id="out">Listo.</pre>
+<iframe id="f"></iframe>
+<script>
+// Solo local. Carga cada producto en el marco, le inyecta su banco y compara cada exportación con la referencia aprobada.
+// El antialiasing del texto cambia entre sistemas: cada plataforma tiene su línea base, generada con el mismo código 14.5.0 (f8b22dd).
+const Q=new URLSearchParams(location.search);
+const REF=Q.get('ref')||('referencias_14.5.0'+(/Windows/.test(navigator.userAgent)?'_win':'')), FMTS=['square','story','portrait'];
+const PAGES={legacy:{titulares:'../titulares-14.5.0.html',comunicados:'../comunicado-14.5.0.html',condolencias:'../condolencias-14.5.0.html'},
+             app:{titulares:'../index.html?p=titulares',comunicados:'../index.html?p=comunicados',condolencias:'../index.html?p=condolencias'}};
+const out=document.getElementById('out'), f=document.getElementById('f');
+if(Q.get('target'))document.getElementById('target').value=Q.get('target');
+const log=(s,c)=>{const e=document.createElement(c==='h'?'h3':'div');e.textContent=s;if(c&&c!=='h')e.className=c;out.appendChild(e)};
+function load(page,harness){return new Promise(res=>{f.onload=()=>{const w=f.contentWindow,s=w.document.createElement('script');
+  s.src=new URL(harness,location.href).href+'?'+Date.now();s.onload=()=>setTimeout(()=>res(w),800);w.document.body.appendChild(s)};
+  f.src=page+(page.includes('?')?'&':'?')+'r='+Date.now()})}
+const pixels=async blob=>{const b=await createImageBitmap(blob),c=new OffscreenCanvas(b.width,b.height),x=c.getContext('2d');x.drawImage(b,0,0);return x.getImageData(0,0,b.width,b.height)};
+async function compare(blob,url){
+  const r=await fetch(url+'?'+Date.now());
+  if(!blob)return r.ok?'falta la imagen (la referencia existe)':0;
+  if(!r.ok)return 'sin referencia';
+  const [a,b]=await Promise.all([pixels(blob),pixels(await r.blob())]);
+  if(a.width!==b.width||a.height!==b.height)return `tamaño ${a.width}×${a.height} ≠ ${b.width}×${b.height}`;
+  let n=0;for(let i=0;i<a.data.length;i+=4)if(Math.abs(a.data[i]-b.data[i])>2||Math.abs(a.data[i+1]-b.data[i+1])>2||Math.abs(a.data[i+2]-b.data[i+2])>2)n++;
+  return n;
+}
+async function save(name,blob){const r=await fetch(`/__save?dir=${REF}&name=${name}`,{method:'POST',body:blob});log(`${r.ok?'guardada':'ERROR al guardar'} ${name}`,r.ok?'ok':'ko');return r.ok?0:1}
+async function check(name,blob){const d=await compare(blob,`${REF}/${name}`),ok=d===0;
+  log(`${ok?'OK   ':'FALLA'} ${name}${ok?'':' → '+(typeof d==='number'?d+' píxeles distintos':d)}`,ok?'ok':'ko');return ok?0:1}
+async function runTitulares(page,gen){
+  const w=await load(page,'harness.js');let fails=0;
+  if(!gen)for(const l of w.runParseTests()){const ok=l.startsWith('OK');if(!ok)fails++;log(l,ok?'ok':'ko')}
+  for(const tc of w.TEST_CASES){await w.applyCase(tc);
+    for(const fmt of FMTS){const blob=await w.renderForExport(fmt),name=`${tc.id}_${fmt}.png`;fails+=gen?await save(name,blob):await check(name,blob)}}
+  return fails;
+}
+async function runDocs(product,page,gen){
+  const w=await load(page,'harness_docs.js');let fails=0;
+  for(const tc of w.DOC_CASES[product]){await w.applyDocCase(product,tc);const [orig,social]=await w.exportDoc(product);
+    if(gen){fails+=await save(`${tc.id}_original.png`,orig);if(social)fails+=await save(`${tc.id}_4x5.png`,social);else log(`(sin 4:5) ${tc.id}`);continue}
+    fails+=await check(`${tc.id}_original.png`,orig);fails+=await check(`${tc.id}_4x5.png`,social)}
+  return fails;
+}
+async function run(mode){
+  out.textContent='';let fails=0;
+  const t=document.getElementById('target').value,targets=mode?['legacy']:t==='both'?['legacy','app']:[t];
+  for(const tg of targets){
+    if(mode!=='docs'){log(`Titulares · ${PAGES[tg].titulares}`,'h');fails+=await runTitulares(PAGES[tg].titulares,!!mode)}
+    if(!mode&&tg==='app'){log('Interfaz · fecha, barras de formato, selección, historial y distribución','h');
+      const w=await load('../index.html?p=comunicados','harness_ui.js');for(const l of await w.runUiTests()){const ok=l.startsWith('OK');if(!ok)fails++;log(l,ok?'ok':'ko')}}
+    if(mode!=='titulares')for(const p of ['comunicados','condolencias']){log(`${p[0].toUpperCase()+p.slice(1)} · ${PAGES[tg][p]}`,'h');fails+=await runDocs(p,PAGES[tg][p],!!mode)}
+  }
+  log(fails?`${fails} fallos`:'Todo correcto',fails?'ko':'ok');window.__done=fails;
+}
+document.getElementById('refdir').textContent=REF+' · densidad de pantalla '+devicePixelRatio;
+// Comunicados compone su texto en el DOM: sus PNG dependen de la densidad de pantalla con la que se generaron las referencias
+// (Windows: 1,25). Con otra densidad, la página 14.5.0 y la app fallan igual; compararlas entre sí sigue siendo válido.
+document.getElementById('run').onclick=()=>run(null);
+document.getElementById('gen').onclick=()=>confirm('¿Sobrescribir las referencias de Titulares en '+REF+' con titulares-14.5.0.html?')&&run('titulares');
+document.getElementById('genDocs').onclick=()=>confirm('¿Sobrescribir las referencias de Comunicados y Condolencias en '+REF+' con comunicado-14.5.0.html y condolencias-14.5.0.html?')&&run('docs');
+if(Q.get('auto')==='1')run(null);
+</script>

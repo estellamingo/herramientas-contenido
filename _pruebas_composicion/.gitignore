@@ -1,0 +1,25 @@
+# Herramientas de desarrollo versionadas en dev/daedalus-15. Todo lo demás (capturas, salidas
+# de pruebas antiguas con textos reales, descargas) se queda solo en local.
+/*
+!/.gitignore
+!/harness.js
+!/harness_docs.js
+!/harness_ui.js
+!/capturas.js
+!/captura.html
+!/capturar.sh
+!/pruebas.html
+!/saveserver.py
+!/shot.html
+!/shoot_unif.sh
+!/hojas_unif.py
+!/referencias_14.5.0/
+!/referencias_14.5.0_win/
+!/prototipos/
+!/unificacion/
+/unificacion/*.png
+!/hojas/
+/hojas/*
+!/hojas/unificacion_A.png
+!/hojas/unificacion_B.png
+!/hojas/unificacion_C.png
