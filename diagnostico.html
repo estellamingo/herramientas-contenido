@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Daedalus · Diagnóstico</title>
+<style>
+/* Estilos en línea y sin dependencias: esta página debe verse aunque falle todo lo demás. */
+body{margin:0;padding:16px;font:14px/1.45 -apple-system,system-ui,sans-serif;background:#fff;color:#111}
+h1{font-size:18px;margin:0 0 4px}p{margin:4px 0 12px;color:#555}
+button{font:inherit;padding:10px 14px;margin:0 8px 8px 0;border-radius:8px;border:1px solid #999;background:#f2f2f2}
+button.go{background:#111;color:#fff;border-color:#111}
+.st{margin:14px 0 4px;font-weight:600}
+.r{padding:3px 0 3px 8px;border-left:3px solid #ccc;word-break:break-word;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.ok{border-color:#1a7f37}.ko{border-color:#cf222e;color:#cf222e}.wa{border-color:#bf8700}
+#prev{background:#fff4e5;padding:8px;border-radius:8px;margin-bottom:12px}
+textarea{width:100%;height:160px;font:11px ui-monospace,Menlo,monospace}
+iframe{width:100%;height:420px;border:1px solid #ccc;margin-top:8px}
+</style>
+</head>
+<body>
+<h1>Daedalus · Diagnóstico de carga</h1>
+<p>Solo lee: no borra datos, marcas ni preferencias. Cada resultado se guarda al instante; si la página se queda en blanco o se cierra, al volver a abrirla verás hasta dónde llegó.</p>
+<div id="prev" hidden></div>
+<button class="go" id="runBase">1 · Comprobar navegador, archivos, fuentes, canvas y almacenamiento</button>
+<button id="runApp">2 · Cargar la aplicación paso a paso</button>
+<button id="copy">Copiar informe</button>
+<div id="out"></div>
+<textarea id="report" readonly hidden></textarea>
+<script>
+// Diagnóstico de Daedalus 15. No modifica el almacenamiento de la app: solo usa su propia clave de sesión.
+var KEY='daedalus_diagnostico_log', out=document.getElementById('out'), LOG=[];
+function save(){try{sessionStorage.setItem(KEY,JSON.stringify(LOG))}catch(e){}}
+function line(kind,txt){LOG.push([kind,txt]);save();var d=document.createElement('div');d.className=kind==='st'?'st':'r '+kind;d.textContent=txt;out.appendChild(d)}
+var stage=function(t){line('st',t)}, ok=function(t){line('ok',t)}, ko=function(t){line('ko',t)}, wa=function(t){line('wa',t)};
+function err(e){return e?(e.name?e.name+': ':'')+(e.message||String(e)):'error desconocido (null)'}
+function timeout(p,ms,what){return Promise.race([p,new Promise(function(_,rej){setTimeout(function(){rej(new Error('sin respuesta en '+ms+' ms: '+what))},ms)})])}
+window.addEventListener('error',function(e){ko('ERROR GLOBAL '+e.message+' @ '+(e.filename||'')+':'+(e.lineno||''))});
+window.addEventListener('unhandledrejection',function(e){ko('PROMESA RECHAZADA '+err(e.reason))});
+
+// Resultado de la ejecución anterior (si se quedó en blanco o se cerró)
+(function(){var p=null;try{p=JSON.parse(sessionStorage.getItem(KEY)||'null')}catch(e){}
+  if(p&&p.length){var b=document.getElementById('prev');b.hidden=false;
+    b.textContent='Ejecución anterior: '+p.length+' resultados. Último: «'+p[p.length-1][1]+'». Si la página se cerró o quedó en blanco, ahí se detuvo.';
+    LOG=p.concat([['st','—— nueva ejecución ——']]);}})();
+
+async function base(){
+  stage('A · Navegador');
+  var ua=navigator.userAgent, ios=(ua.match(/OS (\d+)_(\d+)(?:_(\d+))? like Mac/)||[]).slice(1).filter(Boolean).join('.');
+  ok('UA: '+ua);ok('iOS: '+(ios||'no es iOS')+' · pantalla '+screen.width+'×'+screen.height+' · ventana '+innerWidth+'×'+innerHeight+' · dpr '+devicePixelRatio);
+  ok('standalone: '+(navigator.standalone===true?'sí (icono de inicio)':'no')+' · display-mode standalone: '+matchMedia('(display-mode: standalone)').matches);
+  ok('URL: '+location.href);
+  ['ResizeObserver','MutationObserver','IntersectionObserver','OffscreenCanvas','createImageBitmap','structuredClone'].forEach(function(n){(n in window?ok:wa)(n+(n in window?' disponible':' NO disponible'))});
+  ok('CSS dvh: '+CSS.supports('height','100dvh')+' · :has(): '+CSS.supports('selector(:has(a))')+' · env(): '+CSS.supports('padding','env(safe-area-inset-top)'));
+  try{new Function('a','return a?.b??(()=>1)()')({});ok('Sintaxis ES2020 (?. ??) correcta')}catch(e){ko('Sintaxis ES2020: '+err(e))}
+
+  stage('B · Archivos de la aplicación (red, estado, tipo, tamaño)');
+  var html;
+  try{var r=await timeout(fetch('index.html',{cache:'no-store'}),15000,'index.html');html=await r.text();ok('index.html '+r.status+' '+r.headers.get('content-type')+' '+html.length+' B')}catch(e){ko('index.html: '+err(e));return}
+  var urls=[],re=/(?:src|href)="(\.\/[^"#]+|assets\/[^"#]+)"/g,m;while((m=re.exec(html)))if(urls.indexOf(m[1])<0)urls.push(m[1]);
+  urls=urls.concat(['./config.json','./assets/marcas/catalogo.json','./assets/templates/fge-comunicado.svg','./version.json']);
+  for(var i=0;i<urls.length;i++){var u=urls[i],t0=performance.now();
+    try{var x=await timeout(fetch(u,{cache:'no-store'}),15000,u),b=await x.arrayBuffer();(x.ok?ok:ko)(x.status+' '+u+' · '+(x.headers.get('content-type')||'?')+' · '+b.byteLength+' B · '+Math.round(performance.now()-t0)+' ms')}
+    catch(e){ko(u+': '+err(e))}}
+  try{var v=await (await fetch('version.json',{cache:'no-store'})).json();ok('Versión publicada: '+v.version)}catch(e){wa('version.json: '+err(e))}
+
+  stage('C · Fuentes');
+  var F=[['Montserrat','400','Montserrat-Regular'],['Montserrat','700','Montserrat-Bold'],['Montserrat','800','Montserrat-ExtraBold'],['Raleway','400','Raleway-Regular'],['Raleway','800','Raleway-ExtraBold'],['Raleway','900','Raleway-Black']];
+  for(var j=0;j<F.length;j++){try{var ff=new FontFace('Diag'+F[j][2],'url(assets/fonts/'+F[j][2]+'.otf)',{weight:F[j][1]});await timeout(ff.load(),15000,F[j][2]);document.fonts.add(ff);ok('Fuente '+F[j][2]+' cargada')}catch(e){ko('Fuente '+F[j][2]+': '+err(e))}}
+
+  stage('D · Canvas y memoria');
+  try{var c=document.createElement('canvas');c.width=1080;c.height=1920;var g=c.getContext('2d');g.fillStyle='#333';g.fillRect(0,0,1080,1920);g.font='800 55px DiagMontserrat-ExtraBold';g.fillStyle='#fff';g.fillText('Prueba',70,200);
+    var blob=await timeout(new Promise(function(res){c.toBlob(res,'image/png')}),20000,'toBlob');ok('Canvas 1080×1920 → PNG '+(blob?blob.size+' B':'NULL (sin memoria de canvas)'));c.width=c.height=0}catch(e){ko('Canvas: '+err(e))}
+  // Pico: varios lienzos grandes a la vez, como al exportar los tres formatos; se liberan al terminar.
+  var list=[];try{for(var k=0;k<8;k++){var cc=document.createElement('canvas');cc.width=1080;cc.height=1920;var gg=cc.getContext('2d');if(!gg){wa('Canvas '+(k+1)+': sin contexto (límite de memoria)');break}gg.fillRect(0,0,1,1);list.push(cc)}ok(list.length+' lienzos de 1080×1920 simultáneos ('+Math.round(list.length*1080*1920*4/1048576)+' MB)')}catch(e){ko('Pico de canvas: '+err(e))}
+  list.forEach(function(cc){cc.width=cc.height=0});
+
+  stage('E · Almacenamiento (solo lectura)');
+  try{var keys=[];for(var n=0;n<localStorage.length;n++)keys.push(localStorage.key(n));ok('localStorage: '+keys.length+' claves · '+keys.filter(function(k){return /daedalus/i.test(k)}).join(', '))}catch(e){ko('localStorage: '+err(e))}
+  try{var rec=JSON.parse(localStorage.getItem('daedalus_recent_brands_v10')||'[]');ok('Marcas recientes: '+rec.length)}catch(e){ko('Marcas recientes ilegibles: '+err(e))}
+  for(var dbn of ['daedalus-brand-library','dev_daedalus-brand-library']){
+    try{var res=await timeout(new Promise(function(resolve,reject){var q=indexedDB.open(dbn);
+      q.onupgradeneeded=function(){q.transaction.abort();resolve('no existe')}; // no se crea nada
+      q.onblocked=function(){resolve('BLOQUEADA por otra pestaña')};
+      q.onerror=function(){reject(q.error)};
+      q.onsuccess=function(){var db=q.result;if(!db.objectStoreNames.contains('brands')){db.close();resolve('sin almacén brands');return}
+        var c2=db.transaction('brands').objectStore('brands').count();c2.onsuccess=function(){db.close();resolve(c2.result+' marcas guardadas')};c2.onerror=function(){db.close();reject(c2.error)}}}),8000,'IndexedDB '+dbn);
+      (/BLOQUEADA/.test(res)?wa:ok)('IndexedDB '+dbn+': '+res)}
+    catch(e){(/no existe|AbortError/.test(err(e))?ok:ko)('IndexedDB '+dbn+': '+(/AbortError/.test(err(e))?'no existe':err(e)))}}
+  try{if('serviceWorker' in navigator){var regs=await timeout(navigator.serviceWorker.getRegistrations(),5000,'service workers');ok('Service workers registrados: '+regs.length+regs.map(function(r){return ' · '+r.scope+(r.active?' (activo: '+r.active.scriptURL+')':'')}).join(''))}else wa('Sin API de service worker')}catch(e){ko('Service workers: '+err(e))}
+  try{if(window.caches){var ck=await timeout(caches.keys(),5000,'caches');(ck.length?wa:ok)('Cachés de service worker: '+(ck.join(', ')||'ninguna'))}}catch(e){ko('Caches: '+err(e))}
+  try{if(navigator.storage&&navigator.storage.estimate){var es=await navigator.storage.estimate();ok('Almacenamiento usado: '+Math.round((es.usage||0)/1048576)+' MB de '+Math.round((es.quota||0)/1048576)+' MB')}}catch(e){wa('estimate: '+err(e))}
+  stage('Fin de la parte 1');
+}
+
+/* Parte 2: la app real en un marco, con un testigo antes y después de cada script.
+   Si el iPhone se bloquea o cierra la página, el último «empieza» sin «termina» señala el script. */
+async function app(){
+  stage('F · Aplicación (index.html) dentro de un marco');
+  var html;try{html=await (await fetch('index.html',{cache:'no-store'})).text()}catch(e){ko('index.html: '+err(e));return}
+  var probe='<scr'+'ipt>var P=parent;function T(s){try{P.diagMark(s)}catch(e){}}window.addEventListener("error",function(e){T("ERROR "+e.message+" @ "+(e.filename||"").split("/").pop()+":"+e.lineno+":"+e.colno)});window.addEventListener("unhandledrejection",function(e){T("PROMESA RECHAZADA "+(e.reason&&(e.reason.message||e.reason)))});T("head analizado")</scr'+'ipt>';
+  html=html.replace('<head>','<head><base href="'+location.href.replace(/[^/]*$/,'')+'">'+probe);
+  html=html.replace(/<script src="([^"]+)"><\/script>/g,function(all,src){var n=src.split('/').pop();return '<scr'+'ipt>T("empieza '+n+'")</scr'+'ipt>'+all+'<scr'+'ipt>T("termina '+n+'")</scr'+'ipt>'});
+  html=html.replace('</body>','<scr'+'ipt>T("fin del HTML");requestAnimationFrame(function(){T("primer fotograma pintado")});setTimeout(function(){var a=document.getElementById("app");T("a los 3 s: producto="+(a&&a.dataset.product)+" marcas="+document.querySelectorAll("#brandGrid .brandCard").length+" estado=«"+((document.getElementById("startupStatus")||{}).textContent||"")+"»")},3000)</scr'+'ipt></body>');
+  var f=document.createElement('iframe');out.appendChild(f);
+  f.srcdoc=html;f.scrollIntoView(); // WebKit no pinta (ni lanza requestAnimationFrame) en marcos fuera de la vista
+}
+window.diagMark=function(s){(/^ERROR|^PROMESA/.test(s)?ko:ok)('app · '+s)};
+
+document.getElementById('runBase').onclick=function(){this.disabled=true;base().catch(function(e){ko('Parte 1 interrumpida: '+err(e))})};
+document.getElementById('runApp').onclick=function(){this.disabled=true;app().catch(function(e){ko('Parte 2 interrumpida: '+err(e))})};
+document.getElementById('copy').onclick=function(){var t=document.getElementById('report');t.hidden=false;t.value=LOG.map(function(l){return (l[0]==='ko'?'✗ ':l[0]==='wa'?'! ':l[0]==='st'?'\n## ':'✓ ')+l[1]}).join('\n');t.select();try{document.execCommand('copy')}catch(e){}};
+</script>
+</body>
+</html>
